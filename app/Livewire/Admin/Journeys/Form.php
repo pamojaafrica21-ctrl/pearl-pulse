@@ -69,11 +69,8 @@ class Form extends Component
 
     public array $itineraryDays = [];
 
-    /** @var array<int, mixed> */
-    public array $dayImages = [];
-
-    /** @var array<int, bool> */
-    public array $removeDayImages = [];
+    /** @var array<int, mixed> Multiple new uploads keyed by day index */
+    public array $dayImageUploads = [];
 
     public $cover;
 
@@ -140,10 +137,9 @@ class Form extends Component
             return;
         }
 
-        unset($this->itineraryDays[$index], $this->dayImages[$index], $this->removeDayImages[$index]);
+        unset($this->itineraryDays[$index], $this->dayImageUploads[$index]);
         $this->itineraryDays = array_values($this->itineraryDays);
-        $this->dayImages = array_values($this->dayImages);
-        $this->removeDayImages = array_values($this->removeDayImages);
+        $this->dayImageUploads = array_values($this->dayImageUploads);
         $this->renumberDays();
     }
 
@@ -165,10 +161,15 @@ class Form extends Component
         $this->swapDays($index, $index + 1);
     }
 
-    public function clearDayImage(int $index): void
+    public function removeDayImagePath(int $dayIndex, int $pathIndex): void
     {
-        $this->removeDayImages[$index] = true;
-        unset($this->dayImages[$index]);
+        if (! isset($this->itineraryDays[$dayIndex]['image_paths'][$pathIndex])) {
+            return;
+        }
+
+        $paths = array_values($this->itineraryDays[$dayIndex]['image_paths']);
+        unset($paths[$pathIndex]);
+        $this->itineraryDays[$dayIndex]['image_paths'] = array_values($paths);
     }
 
     public function save(ImageUploader $uploader, VideoUploader $videos)
@@ -185,7 +186,9 @@ class Form extends Component
             'itineraryDays.*.stay_id' => ['nullable'],
             'itineraryDays.*.stay_name' => ['nullable', 'string', 'max:180'],
             'itineraryDays.*.meals' => ['nullable', 'array'],
-            'dayImages.*' => ['nullable', 'image', 'max:5120'],
+            'itineraryDays.*.video_url' => ['nullable', 'string', 'max:500'],
+            'dayImageUploads.*' => ['nullable', 'array', 'max:8'],
+            'dayImageUploads.*.*' => ['nullable', 'image', 'max:5120'],
             ...$this->videoValidationRules(),
         ]);
 
@@ -258,7 +261,8 @@ class Form extends Component
             'stay_id' => '',
             'stay_name' => '',
             'meals' => [],
-            'image_path' => '',
+            'image_paths' => [],
+            'video_url' => '',
         ];
     }
 
@@ -281,11 +285,39 @@ class Form extends Component
                     : '',
                 'stay_name' => (string) ($day['stay_name'] ?? ''),
                 'meals' => array_values(array_intersect(['B', 'L', 'D'], $meals)),
-                'image_path' => (string) ($day['image_path'] ?? ''),
+                'image_paths' => $this->normalizeDayImagePaths($day),
+                'video_url' => (string) ($day['video_url'] ?? ''),
             ];
         }
 
         return $normalized;
+    }
+
+    /**
+     * @param  array<string, mixed>  $day
+     * @return list<string>
+     */
+    protected function normalizeDayImagePaths(array $day): array
+    {
+        $paths = [];
+
+        if (! empty($day['image_paths']) && is_array($day['image_paths'])) {
+            foreach ($day['image_paths'] as $path) {
+                $path = trim((string) $path);
+                if ($path !== '') {
+                    $paths[] = $path;
+                }
+            }
+        }
+
+        if (! empty($day['image_path'])) {
+            $legacy = trim((string) $day['image_path']);
+            if ($legacy !== '') {
+                array_unshift($paths, $legacy);
+            }
+        }
+
+        return array_values(array_unique($paths));
     }
 
     protected function renumberDays(): void
@@ -301,13 +333,9 @@ class Form extends Component
         $this->itineraryDays[$a] = $this->itineraryDays[$b];
         $this->itineraryDays[$b] = $tmpDay;
 
-        $tmpImage = $this->dayImages[$a] ?? null;
-        $this->dayImages[$a] = $this->dayImages[$b] ?? null;
-        $this->dayImages[$b] = $tmpImage;
-
-        $tmpRemove = $this->removeDayImages[$a] ?? false;
-        $this->removeDayImages[$a] = $this->removeDayImages[$b] ?? false;
-        $this->removeDayImages[$b] = $tmpRemove;
+        $tmpUploads = $this->dayImageUploads[$a] ?? null;
+        $this->dayImageUploads[$a] = $this->dayImageUploads[$b] ?? null;
+        $this->dayImageUploads[$b] = $tmpUploads;
 
         $this->renumberDays();
     }
@@ -322,9 +350,10 @@ class Form extends Component
             $stayName = trim((string) ($day['stay_name'] ?? ''));
             $stayId = $day['stay_id'] ?? '';
             $meals = array_values(array_intersect(['B', 'L', 'D'], $day['meals'] ?? []));
-            $imagePath = (string) ($day['image_path'] ?? '');
+            $imagePaths = $this->normalizeDayImagePaths($day);
+            $videoUrl = trim((string) ($day['video_url'] ?? ''));
 
-            if ($title === '' && $description === '' && $stayName === '' && $stayId === '' && empty($meals) && $imagePath === '') {
+            if ($title === '' && $description === '' && $stayName === '' && $stayId === '' && empty($meals) && $imagePaths === [] && $videoUrl === '') {
                 continue;
             }
 
@@ -346,8 +375,13 @@ class Form extends Component
                 $row['meals'] = $meals;
             }
 
-            if ($imagePath !== '' && empty($this->removeDayImages[$i])) {
-                $row['image_path'] = $imagePath;
+            if ($imagePaths !== []) {
+                $row['image_paths'] = $imagePaths;
+                $row['image_path'] = $imagePaths[0];
+            }
+
+            if ($videoUrl !== '') {
+                $row['video_url'] = $videoUrl;
             }
 
             $out[] = $row;
@@ -363,26 +397,33 @@ class Form extends Component
         $directory = 'journeys/'.$this->journey->id.'/days';
 
         foreach ($itinerary as $i => $day) {
-            if (! empty($this->removeDayImages[$i]) && ! empty($day['image_path'])) {
-                $uploader->delete($day['image_path']);
-                unset($itinerary[$i]['image_path']);
-                $changed = true;
+            if (empty($this->dayImageUploads[$i]) || ! is_array($this->dayImageUploads[$i])) {
+                continue;
             }
 
-            if (! empty($this->dayImages[$i])) {
-                if (! empty($day['image_path'])) {
-                    $uploader->delete($day['image_path']);
+            $paths = $this->normalizeDayImagePaths($day);
+
+            foreach ($this->dayImageUploads[$i] as $upload) {
+                if (! $upload) {
+                    continue;
                 }
-                $itinerary[$i]['image_path'] = $uploader->store($this->dayImages[$i], $directory);
-                $changed = true;
+                $paths[] = $uploader->store($upload, $directory);
             }
+
+            $paths = array_values(array_unique(array_filter($paths)));
+            $itinerary[$i]['image_paths'] = $paths;
+            if ($paths !== []) {
+                $itinerary[$i]['image_path'] = $paths[0];
+            } else {
+                unset($itinerary[$i]['image_path']);
+            }
+            $changed = true;
         }
 
         if ($changed) {
             $this->journey->update(['itinerary' => array_values($itinerary)]);
         }
 
-        $this->dayImages = [];
-        $this->removeDayImages = [];
+        $this->dayImageUploads = [];
     }
 }

@@ -4,13 +4,13 @@
             <button
                 type="button"
                 wire:click="$set('country', '')"
-                class="px-4 py-2 text-xs tracking-[0.14em] uppercase border transition {{ $country === '' ? 'bg-forest text-sand border-forest' : 'border-sand-deep text-forest hover:border-forest' }}"
+                class="px-4 py-2 text-xs tracking-[0.14em] uppercase border transition {{ $country === '' ? 'bg-earth text-sand border-earth' : 'border-sand-deep text-earth hover:border-earth' }}"
             >All</button>
             @foreach($countries as $c)
                 <button
                     type="button"
                     wire:click="$set('country', '{{ $c }}')"
-                    class="px-4 py-2 text-xs tracking-[0.14em] uppercase border transition {{ $country === $c ? 'bg-forest text-sand border-forest' : 'border-sand-deep text-forest hover:border-forest' }}"
+                    class="px-4 py-2 text-xs tracking-[0.14em] uppercase border transition {{ $country === $c ? 'bg-earth text-sand border-earth' : 'border-sand-deep text-earth hover:border-earth' }}"
                 >{{ $c }}</button>
             @endforeach
         </div>

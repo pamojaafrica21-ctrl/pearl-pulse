@@ -89,6 +89,54 @@ class SeedImage
             'article' => $jeep,
             'elephant-forest' => $elephantForest,
             'elephant-calf' => $calf,
+            // Day-by-day pool — varied East Africa scenes for itinerary seeding
+            'day-forest-canopy' => $forest,
+            'day-gorilla-trail' => $forest,
+            'day-savannah-dawn' => $savannah,
+            'day-river-boat' => $waterhole,
+            'day-plains-drive' => $jeep,
+            'day-crater-rim' => $highlands,
+            'day-beach-rest' => $reef,
+            'day-elephant-herd' => $elephantsDusk,
+            'day-zebra-crossing' => $zebras,
+            'day-giraffe-light' => $giraffe,
+            'day-lion-rest' => $lions,
+            'day-cheetah-run' => $cheetah,
+            'day-acacia-sky' => $acacia,
+            'day-baobab' => $plainsElephant,
+            'day-kilimanjaro' => $kilimanjaro,
+            'day-guide' => $guide,
+            'day-calf' => $calf,
+            'day-forest-elephant' => $elephantForest,
+        ];
+    }
+
+    /**
+     * Rotating keys used when seeding itinerary day images.
+     *
+     * @return list<string>
+     */
+    public static function dayPool(): array
+    {
+        return [
+            'day-forest-canopy',
+            'day-gorilla-trail',
+            'day-savannah-dawn',
+            'day-river-boat',
+            'day-plains-drive',
+            'day-crater-rim',
+            'day-beach-rest',
+            'day-elephant-herd',
+            'day-zebra-crossing',
+            'day-giraffe-light',
+            'day-lion-rest',
+            'day-cheetah-run',
+            'day-acacia-sky',
+            'day-baobab',
+            'day-kilimanjaro',
+            'day-guide',
+            'day-calf',
+            'day-forest-elephant',
         ];
     }
 

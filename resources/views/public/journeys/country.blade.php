@@ -15,11 +15,7 @@
     @endif
     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
     <div class="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 pt-20 lg:px-8">
-        <x-breadcrumbs :items="[
-            ['label' => 'Journeys', 'href' => route('journeys.index')],
-            ['label' => $country->name],
-        ]" />
-        <p class="mt-5 text-[13px] tracking-[0.2em] uppercase text-sand/70">{{ $country->name }}</p>
+        <p class="text-[13px] tracking-[0.2em] uppercase text-sand/70">{{ $country->name }}</p>
         <h1 class="font-display text-5xl md:text-6xl lg:text-7xl text-sand mt-3 leading-[0.95]">{{ $country->name }} journeys</h1>
         @if($country->teaser)
             <p class="mt-4 max-w-2xl text-sand/80 leading-relaxed text-lg">{{ $country->teaser }}</p>

@@ -12,12 +12,7 @@
     <x-hero-media :video="$video" :image="$cover" :alt="$destination->name" />
     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
     <div class="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-12 lg:px-8">
-        <x-breadcrumbs :items="[
-            ['label' => 'Destinations', 'href' => route('destinations.index')],
-            ['label' => $country->name, 'href' => route('destinations.country', $country)],
-            ['label' => $destination->name],
-        ]" />
-        <p class="text-xs tracking-[0.2em] uppercase text-sand/70 mt-4">
+        <p class="text-xs tracking-[0.2em] uppercase text-sand/70">
             {{ $country->name }}@if($destination->region) · {{ $destination->region }}@endif
         </p>
         <h1 class="font-display text-5xl md:text-7xl text-sand mt-3">{{ $destination->name }}</h1>

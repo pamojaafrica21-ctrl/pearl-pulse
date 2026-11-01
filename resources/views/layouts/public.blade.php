@@ -141,7 +141,7 @@
         })"
     >
     {{-- Utility bar — quieter, collapses on scroll --}}
-    <div class="site-utility bg-forest text-white" data-site-utility>
+    <div class="site-utility bg-earth text-white" data-site-utility>
         <div class="site-utility__inner mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 lg:px-8">
             <div class="flex min-w-0 items-center gap-x-3 sm:gap-x-5">
                 @if($siteContact['phone'] ?? null)

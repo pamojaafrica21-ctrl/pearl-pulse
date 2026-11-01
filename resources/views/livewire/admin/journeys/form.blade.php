@@ -78,7 +78,7 @@
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 class="font-display text-2xl text-forest">Day by day</h2>
-                    <p class="mt-1 text-sm text-muted">Title, description, lodging, meals, and an optional day image.</p>
+                    <p class="mt-1 text-sm text-muted">Title, description, lodging, meals, optional day image, and optional day video.</p>
                 </div>
                 <button type="button" wire:click="addDay" class="text-sm text-forest hover:underline">Add day</button>
             </div>
@@ -129,18 +129,38 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs tracking-[0.12em] uppercase text-muted mb-2">Day image (optional)</label>
-                        @if(!empty($day['image_path']) && empty($removeDayImages[$index]))
-                            <div class="mb-2 flex flex-wrap items-center gap-3">
-                                <img src="{{ $uploader->url($day['image_path']) }}" alt="" class="h-20 w-28 object-cover">
-                                <button type="button" wire:click="clearDayImage({{ $index }})" class="text-sm text-red-700 hover:underline">Remove image</button>
+                        <label class="block text-xs tracking-[0.12em] uppercase text-muted mb-2">Day images (optional)</label>
+                        @if(!empty($day['image_paths']))
+                            <div class="mb-3 flex flex-wrap gap-3">
+                                @foreach($day['image_paths'] as $pathIndex => $path)
+                                    <div class="relative">
+                                        <img src="{{ $uploader->url($path) }}" alt="" class="h-20 w-28 object-cover">
+                                        <button
+                                            type="button"
+                                            wire:click="removeDayImagePath({{ $index }}, {{ $pathIndex }})"
+                                            class="mt-1 block text-xs text-red-700 hover:underline"
+                                        >Remove</button>
+                                    </div>
+                                @endforeach
                             </div>
-                        @elseif(!empty($removeDayImages[$index]))
-                            <p class="mb-2 text-xs text-amber-800">Image will be removed when you save.</p>
                         @endif
-                        <input type="file" wire:model="dayImages.{{ $index }}" accept="image/*" class="text-sm w-full">
-                        <div wire:loading wire:target="dayImages.{{ $index }}" class="text-xs text-muted mt-1">Uploading…</div>
-                        @error('dayImages.'.$index) <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <input type="file" wire:model="dayImageUploads.{{ $index }}" accept="image/*" multiple class="text-sm w-full">
+                        <p class="mt-1 text-xs text-muted">You can select multiple images for this day.</p>
+                        <div wire:loading wire:target="dayImageUploads.{{ $index }}" class="text-xs text-muted mt-1">Uploading…</div>
+                        @error('dayImageUploads.'.$index) <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                        @error('dayImageUploads.'.$index.'.*') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-xs tracking-[0.12em] uppercase text-muted mb-2">Day video URL (optional)</label>
+                        <input
+                            type="url"
+                            wire:model="itineraryDays.{{ $index }}.video_url"
+                            placeholder="YouTube or MP4 URL"
+                            class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest"
+                        >
+                        <p class="mt-1 text-xs text-muted">Shown with the day images on the itinerary page.</p>
+                        @error('itineraryDays.'.$index.'.video_url') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
             @endforeach

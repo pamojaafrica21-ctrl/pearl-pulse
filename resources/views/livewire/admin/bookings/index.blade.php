@@ -24,7 +24,7 @@
             <button
                 type="button"
                 wire:click="$set('status', '{{ $value }}')"
-                class="inline-flex items-center gap-2 px-3 py-1.5 text-[11px] tracking-[0.12em] uppercase border transition {{ $status === $value ? 'bg-forest text-sand border-forest' : 'border-sand-deep text-forest hover:border-forest' }}"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-[11px] tracking-[0.12em] uppercase border transition {{ $status === $value ? 'bg-earth text-sand border-earth' : 'border-sand-deep text-earth hover:border-earth' }}"
             >
                 {{ $label }}
                 <span class="tabular-nums {{ $status === $value ? 'text-sand/70' : 'text-muted' }}">{{ $count }}</span>

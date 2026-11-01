@@ -11,11 +11,7 @@
     @endif
     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
     <div class="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-12 lg:px-8">
-        <x-breadcrumbs :items="[
-            ['label' => 'Experiences', 'href' => route('experiences.index')],
-            ['label' => $experience->name],
-        ]" />
-        <h1 class="font-display text-5xl md:text-7xl lg:text-8xl text-sand mt-4 fade-up leading-[0.95]">{{ $experience->name }}</h1>
+        <h1 class="font-display text-5xl md:text-7xl lg:text-8xl text-sand fade-up leading-[0.95]">{{ $experience->name }}</h1>
         @if($experience->subtitle)
             <p class="mt-4 text-lg md:text-xl text-sand/80 fade-up max-w-2xl" style="animation-delay: 0.1s">{{ $experience->subtitle }}</p>
         @endif

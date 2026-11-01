@@ -371,10 +371,14 @@ class ContentSeeder extends Seeder
                     'overview' => SeedCopy::journey($item['slug']),
                     'days' => $item['days'],
                     'duration_label' => $item['days'].' days',
-                    'itinerary' => $this->resolveItineraryDays($item['itinerary'] ?? [
-                        ['day' => 1, 'title' => 'Arrive', 'description' => 'A gentle arrival and first briefing. We do not trek or game-drive on a long-haul day unless you ask.', 'meals' => ['D']],
-                        ['day' => 2, 'title' => 'Into the journey', 'description' => 'Travel privately toward your first wilderness, with a proper pause — not a transfer that steals the light.', 'meals' => ['B', 'L', 'D']],
-                    ], $stays),
+                    'itinerary' => $this->resolveItineraryDays(
+                        $item['slug'],
+                        $item['itinerary'] ?? [
+                            ['day' => 1, 'title' => 'Arrive', 'description' => 'A gentle arrival and first briefing. We do not trek or game-drive on a long-haul day unless you ask.', 'meals' => ['D']],
+                            ['day' => 2, 'title' => 'Into the journey', 'description' => 'Travel privately toward your first wilderness, with a proper pause — not a transfer that steals the light.', 'meals' => ['B', 'L', 'D']],
+                        ],
+                        $stays
+                    ),
                     'highlights' => [
                         ['label' => 'Pace', 'value' => 'Private, tailor-made'],
                         ['label' => 'Guiding', 'value' => 'Exceptional local guides'],
@@ -387,6 +391,7 @@ class ContentSeeder extends Seeder
                     'practical' => '<p>This journey can be shortened, extended, or combined with another country. Gorilla permits, conservancy fees, and crater rules change; we confirm the current picture in your proposal before you pay a deposit.</p><p>Tell us about fitness, children, photography, and whether you want more forest or more plains. We would rather adjust the outline than surprise you on the ground.</p>',
                     'price_mode' => $item['price_mode'],
                     'price_from' => $item['price_from'] ?? null,
+                    'map_embed_url' => $item['map_embed_url'] ?? $this->journeyMapEmbed($item),
                     'is_signature' => $item['is_signature'] ?? false,
                     'is_multi_country' => $item['is_multi_country'] ?? false,
                     'is_featured' => $item['is_featured'] ?? ($i < 4),
@@ -415,6 +420,8 @@ class ContentSeeder extends Seeder
                 $item['stays']
             ))));
 
+            $this->seedJourneyGallery($journey, $item['slug']);
+
             $models[$item['slug']] = $journey;
         }
 
@@ -426,9 +433,11 @@ class ContentSeeder extends Seeder
      * @param  array<string, Stay>  $stays
      * @return list<array<string, mixed>>
      */
-    protected function resolveItineraryDays(array $days, array $stays): array
+    protected function resolveItineraryDays(string $journeySlug, array $days, array $stays): array
     {
         $resolved = [];
+        $imagePool = SeedImage::dayPool();
+        $videoPool = $this->daySeedVideos();
 
         foreach (array_values($days) as $i => $day) {
             $row = [
@@ -455,14 +464,117 @@ class ContentSeeder extends Seeder
                 $row['meals'] = $meals;
             }
 
-            if (! empty($day['image_path'])) {
-                $row['image_path'] = (string) $day['image_path'];
+            if (! empty($day['image_paths']) && is_array($day['image_paths'])) {
+                $row['image_paths'] = array_values(array_filter(array_map('strval', $day['image_paths'])));
+            } elseif (! empty($day['image_path'])) {
+                $row['image_paths'] = [(string) $day['image_path']];
+            } else {
+                // 2–3 shared catalog images per day so itineraries feel visual.
+                $count = 2 + ($i % 2);
+                $paths = [];
+                for ($n = 0; $n < $count; $n++) {
+                    $imageKey = (string) ($day['image_keys'][$n]
+                        ?? $imagePool[($i + $n) % count($imagePool)]);
+                    $paths[] = SeedImage::photo(
+                        $imageKey,
+                        'seed/'.$imageKey.'.jpg',
+                        1600,
+                        1067,
+                        false
+                    );
+                }
+                $row['image_paths'] = array_values(array_unique($paths));
+            }
+
+            if (! empty($row['image_paths'][0])) {
+                $row['image_path'] = $row['image_paths'][0];
+            }
+
+            if (! empty($day['video_url'])) {
+                $row['video_url'] = (string) $day['video_url'];
+            } elseif (($i % 3) === 1 && isset($videoPool[$i % count($videoPool)])) {
+                // Seed a video on roughly every third day so itineraries feel cinematic.
+                $row['video_url'] = $videoPool[$i % count($videoPool)];
             }
 
             $resolved[] = $row;
         }
 
         return $resolved;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function daySeedVideos(): array
+    {
+        // Public YouTube wildlife / safari atmosphere clips for demo days.
+        return [
+            'https://www.youtube.com/watch?v=ydYDqZQpim8',
+            'https://www.youtube.com/watch?v=TWcyIpul8OE',
+            'https://www.youtube.com/watch?v=oqDllsWTaDo',
+            'https://www.youtube.com/watch?v=C4l6bMxW_n0',
+            'https://www.youtube.com/watch?v=JCyP4vFr-sA',
+        ];
+    }
+
+    /**
+     * Google Maps embed for a journey, based on its first destination or country.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    protected function journeyMapEmbed(array $item): string
+    {
+        $places = [
+            'bwindi-impenetrable-forest' => 'Bwindi Impenetrable National Park, Uganda',
+            'kibale-forest' => 'Kibale National Park, Uganda',
+            'queen-elizabeth-national-park' => 'Queen Elizabeth National Park, Uganda',
+            'murchison-falls' => 'Murchison Falls National Park, Uganda',
+            'lake-mburo' => 'Lake Mburo National Park, Uganda',
+            'volcanoes-national-park' => 'Volcanoes National Park, Rwanda',
+            'akagera-national-park' => 'Akagera National Park, Rwanda',
+            'masai-mara' => 'Masai Mara National Reserve, Kenya',
+            'amboseli' => 'Amboseli National Park, Kenya',
+            'samburu' => 'Samburu National Reserve, Kenya',
+            'serengeti' => 'Serengeti National Park, Tanzania',
+            'ngorongoro' => 'Ngorongoro Conservation Area, Tanzania',
+            'tarangire' => 'Tarangire National Park, Tanzania',
+            'zanzibar' => 'Zanzibar, Tanzania',
+            'uganda' => 'Uganda',
+            'rwanda' => 'Rwanda',
+            'kenya' => 'Kenya',
+            'tanzania' => 'Tanzania',
+        ];
+
+        $key = $item['destinations'][0] ?? $item['countries'][0] ?? 'uganda';
+        $query = $places[$key] ?? 'East Africa';
+
+        return 'https://maps.google.com/maps?q='.rawurlencode($query).'&z=8&output=embed';
+    }
+
+    protected function seedJourneyGallery(Journey $journey, string $slug): void
+    {
+        $pool = SeedImage::dayPool();
+        $keep = 6;
+
+        $journey->images()->delete();
+
+        for ($i = 0; $i < $keep; $i++) {
+            $key = $pool[($i + abs(crc32($slug))) % count($pool)];
+            $path = SeedImage::photo(
+                $key,
+                'seed/'.$key.'.jpg',
+                1600,
+                1067,
+                false
+            );
+
+            $journey->images()->create([
+                'path' => $path,
+                'alt' => $journey->name,
+                'sort_order' => $i + 1,
+            ]);
+        }
     }
 
     protected function team(): void

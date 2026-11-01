@@ -10,25 +10,37 @@
     $itinerary = $journey->itineraryDays();
     $dayCount = count($itinerary);
     $countriesLabel = $journey->countries->pluck('name')->join(', ');
-    $hasStays = $journey->stays->isNotEmpty();
     $hasMap = (bool) $journey->map_embed_url;
-    $hasDestinations = $journey->destinations->isNotEmpty();
+    $hasHighlights = ! empty($journey->highlights);
+    $galleryImages = $journey->images;
+    $dayImages = collect($itinerary)->flatMap(function ($day) use ($journey, $itineraryStays) {
+        $urls = $journey->dayImageUrls($day);
+        if ($urls === []) {
+            $stay = ! empty($day['stay_id']) ? ($itineraryStays[(int) $day['stay_id']] ?? null) : null;
+            if ($stay?->coverUrl()) {
+                $urls = [$stay->coverUrl()];
+            }
+        }
+
+        return $urls;
+    })->filter()->values();
+    $photoUrls = collect($galleryImages->map(fn ($image) => $image->url())->all())
+        ->merge($dayImages)
+        ->filter()
+        ->unique()
+        ->values();
 @endphp
 
-<section class="relative min-h-[78svh] flex items-end overflow-hidden bg-forest">
+<section class="journey-hero relative min-h-[58svh] md:min-h-[70svh] lg:min-h-[78svh] flex items-end overflow-hidden bg-forest">
     <x-hero-media :video="$video" :image="$cover" :alt="$journey->name" />
     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"></div>
-    <div class="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-12 lg:px-8">
-        <x-breadcrumbs :items="[
-            ['label' => 'Journeys', 'href' => route('journeys.index')],
-            ['label' => $journey->name],
-        ]" />
-        <p class="mt-5 text-[13px] tracking-[0.2em] uppercase text-sand/70 fade-up">Sample itinerary</p>
-        <h1 class="font-display text-5xl md:text-7xl lg:text-8xl text-sand mt-3 fade-up leading-[0.95]">{{ $journey->name }}</h1>
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pb-10 pt-10 sm:px-5 sm:pb-14 lg:px-8 lg:pb-16">
+        <p class="text-[11px] sm:text-[13px] tracking-[0.2em] uppercase text-sand/70 fade-up">Sample itinerary</p>
+        <h1 class="journey-hero__title font-display text-sand mt-2 sm:mt-3 fade-up">{{ $journey->name }}</h1>
         @if($journey->subtitle)
-            <p class="mt-4 text-lg md:text-xl text-sand/80 font-light max-w-2xl fade-up" style="animation-delay: 0.08s">{{ $journey->subtitle }}</p>
+            <p class="mt-3 text-base sm:text-lg md:text-xl text-sand/80 font-light max-w-2xl fade-up" style="animation-delay: 0.08s">{{ $journey->subtitle }}</p>
         @endif
-        <div class="journey-hero-meta mt-8 fade-up" style="animation-delay: 0.14s">
+        <div class="journey-hero-meta mt-5 sm:mt-8 fade-up" style="animation-delay: 0.14s">
             @if($journey->duration_label)
                 <span>{{ $journey->duration_label }}</span>
             @endif
@@ -41,35 +53,13 @@
 </section>
 
 @php
-    $stayCount = $journey->stays->count();
     $jumpItems = array_values(array_filter([
-        [
-            'id' => 'overview',
-            'label' => 'Overview',
-            'detail' => $journey->duration_label
-                ? $journey->duration_label.($countriesLabel ? ' · '.$countriesLabel : '')
-                : ($countriesLabel ?: 'The journey at a glance'),
-        ],
-        $dayCount ? [
-            'id' => 'days',
-            'label' => 'Day by day',
-            'detail' => $dayCount.' day'.($dayCount === 1 ? '' : 's').' outlined',
-        ] : null,
-        $hasStays ? [
-            'id' => 'stays',
-            'label' => 'Stays',
-            'detail' => $stayCount.' selected lodge'.($stayCount === 1 ? '' : 's'),
-        ] : null,
-        $hasMap ? [
-            'id' => 'map',
-            'label' => 'Map',
-            'detail' => 'Route overview',
-        ] : null,
-        [
-            'id' => 'included',
-            'label' => 'Included',
-            'detail' => 'What is covered',
-        ],
+        ['id' => 'overview', 'label' => 'Overview'],
+        $hasHighlights ? ['id' => 'highlights', 'label' => 'Highlights'] : null,
+        $dayCount ? ['id' => 'days', 'label' => 'Day by day'] : null,
+        ['id' => 'included', 'label' => 'Included'],
+        $hasMap ? ['id' => 'map', 'label' => 'Map'] : null,
+        $photoUrls->isNotEmpty() ? ['id' => 'photos', 'label' => 'Photos'] : null,
     ]));
     $jumpSections = array_column($jumpItems, 'id');
 @endphp
@@ -165,7 +155,6 @@
                     :aria-current="active === '{{ $item['id'] }}' ? 'true' : 'false'"
                 >
                     <span class="journey-jump__label">{{ $item['label'] }}</span>
-                    <span class="journey-jump__detail">{{ $item['detail'] }}</span>
                 </a>
             @endforeach
         </div>
@@ -176,37 +165,21 @@
     </div>
 </nav>
 
-<section id="overview" class="surface surface--beige py-16 lg:py-24 scroll-mt-28">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 grid gap-14 lg:grid-cols-12">
+<section id="overview" class="surface surface--beige py-10 sm:py-14 lg:py-24 scroll-mt-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8 grid gap-8 sm:gap-10 lg:gap-14 lg:grid-cols-12">
         <div class="lg:col-span-7 reveal">
-            <p class="text-sm tracking-[0.04em] text-muted leading-relaxed max-w-xl">
-                A starting outline — we reshape nights, permits, and pace into a private proposal.
-            </p>
-
             @if($journey->teaser)
-                <p class="font-display text-2xl md:text-3xl text-charcoal leading-snug mt-8">{{ $journey->teaser }}</p>
+                <p class="font-display text-xl sm:text-2xl md:text-3xl text-charcoal leading-snug">{{ $journey->teaser }}</p>
             @endif
-
-            @if(!empty($journey->highlights))
-                <ul class="mt-10 space-y-4">
-                    @foreach($journey->highlights as $item)
-                        <li class="flex gap-4 border-t border-charcoal/10 pt-4">
-                            <span class="text-[13px] tracking-[0.16em] uppercase text-muted shrink-0 w-28">{{ $item['label'] ?? 'Highlight' }}</span>
-                            <span class="text-charcoal">{{ $item['value'] ?? '' }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-
-            <div class="prose-safari mt-10">{!! $journey->overview !!}</div>
+            <div class="prose-safari {{ $journey->teaser ? 'mt-8 sm:mt-10' : '' }}">{!! $journey->overview !!}</div>
         </div>
         <aside class="lg:col-span-5 lg:pl-4">
-            <div class="journey-glance surface surface--white p-7 lg:p-8">
-                <div class="flex items-center justify-between gap-4 mb-6">
+            <div class="journey-glance surface surface--white p-5 sm:p-7 lg:p-8">
+                <div class="flex items-center justify-between gap-4 mb-5 sm:mb-6">
                     <h2 class="text-[13px] tracking-[0.2em] uppercase text-muted">At a glance</h2>
                     <livewire:favorite-button :journey="$journey" />
                 </div>
-                <dl class="space-y-5">
+                <dl class="space-y-4 sm:space-y-5">
                     @if($journey->duration_label)
                         <div>
                             <dt class="text-xs tracking-[0.15em] uppercase text-muted">Days</dt>
@@ -229,105 +202,151 @@
                             <dd class="mt-1 text-charcoal">{{ $countriesLabel }}</dd>
                         </div>
                     @endif
-                    @if($dayCount)
-                        <div>
-                            <dt class="text-xs tracking-[0.15em] uppercase text-muted">Outline</dt>
-                            <dd class="mt-1 text-charcoal">{{ $dayCount }} day{{ $dayCount === 1 ? '' : 's' }} detailed below</dd>
-                        </div>
-                    @endif
                 </dl>
-                <a href="{{ route('plan', ['journey' => $journey->slug]) }}" class="btn-primary mt-8 w-full text-center">Customize this journey</a>
-                <p class="mt-4 text-xs text-muted leading-relaxed">100% privately guided. Sample nights and stays are starting points — never fixed products.</p>
+                <a href="{{ route('plan', ['journey' => $journey->slug]) }}" class="btn-primary mt-6 sm:mt-8 w-full text-center">Customize this journey</a>
             </div>
         </aside>
     </div>
 </section>
 
-@if($dayCount)
-<section
-    id="days"
-    class="surface surface--beige py-16 lg:py-24 scroll-mt-28"
-    x-data="{ open: 0 }"
->
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <div class="reveal max-w-2xl mb-10">
-            <h2 class="font-display text-4xl md:text-5xl text-charcoal">Day by day</h2>
-            <p class="mt-3 text-muted leading-relaxed">Open any day for the rhythm, lodging, and meals. We adjust transfers and rest nights when we write your proposal.</p>
-        </div>
+@if($hasHighlights)
+<section id="highlights" class="surface surface--beige py-10 sm:py-14 lg:py-20 scroll-mt-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal mb-6 sm:mb-10 reveal">Highlights</h2>
+        <ul class="journey-highlights reveal">
+            @foreach($journey->highlights as $item)
+                <li class="journey-highlight">
+                    <span class="journey-highlight__label">{{ $item['label'] ?? 'Highlight' }}</span>
+                    <span class="journey-highlight__value">{{ $item['value'] ?? '' }}</span>
+                </li>
+            @endforeach
+        </ul>
+    </div>
+</section>
+@endif
 
-        <ol class="day-track day-track--rich reveal">
+@if($dayCount)
+<section id="days" class="day-chapter surface surface--beige py-14 sm:py-20 lg:py-28 scroll-mt-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
+        <header class="day-chapter__header reveal">
+            <p class="day-chapter__kicker">The itinerary</p>
+            <h2 class="day-chapter__heading font-display">Day by day</h2>
+        </header>
+
+        <ol class="day-chapter__list">
             @foreach($itinerary as $i => $day)
                 @php
-                    $stay = !empty($day['stay_id']) ? ($itineraryStays[(int) $day['stay_id']] ?? null) : null;
+                    $stay = ! empty($day['stay_id']) ? ($itineraryStays[(int) $day['stay_id']] ?? null) : null;
                     $stayLabel = $journey->dayStayLabel($day, $stay);
                     $meals = $journey->dayMeals($day);
-                    $dayImage = $journey->dayImageUrl($day['image_path'] ?? null)
-                        ?: ($stay?->coverUrl());
+                    $mealLabels = array_map(
+                        fn ($code) => ['B' => 'Breakfast', 'L' => 'Lunch', 'D' => 'Dinner'][$code] ?? $code,
+                        $meals
+                    );
+                    $dayImageUrls = $journey->dayImageUrls($day);
+                    if ($dayImageUrls === [] && $stay?->coverUrl()) {
+                        $dayImageUrls = [$stay->coverUrl()];
+                    }
+                    $heroImage = $dayImageUrls[0] ?? null;
+                    $sideImages = array_slice($dayImageUrls, 1);
+                    $dayPoster = $heroImage;
+                    $dayVideo = $journey->dayVideoUrl($day);
+                    $dayYoutube = \App\Support\VideoUrl::youtubePlayerEmbedUrl($dayVideo);
+                    $dayNumber = str_pad((string) ($day['day'] ?? $loop->iteration), 2, '0', STR_PAD_LEFT);
                 @endphp
-                <li
-                    class="day-track__item"
-                    :class="{ 'is-open': open === {{ $i }} }"
-                >
-                    <button
-                        type="button"
-                        class="day-track__toggle"
-                        @click="open = open === {{ $i }} ? -1 : {{ $i }}"
-                        :aria-expanded="(open === {{ $i }}).toString()"
-                    >
-                        <span class="day-track__mark">{{ $day['day'] ?? $loop->iteration }}</span>
-                        <span class="day-track__summary">
-                            <span class="text-xs tracking-[0.18em] uppercase text-muted">Day {{ $day['day'] ?? $loop->iteration }}</span>
-                            <span class="font-display text-2xl md:text-3xl text-charcoal mt-1 block">{{ $day['title'] ?? '' }}</span>
-                            @if($stayLabel)
-                                <span class="day-track__stay-preview mt-1 block">{{ $stayLabel }}</span>
-                            @endif
-                        </span>
-                        <span class="day-track__chevron" aria-hidden="true"></span>
-                    </button>
+                <li class="day-chapter__day reveal {{ $i % 2 === 1 ? 'day-chapter__day--flip' : '' }}">
+                    <div class="day-chapter__index" aria-hidden="true">
+                        <span class="day-chapter__num font-display">{{ $dayNumber }}</span>
+                    </div>
 
-                    <div
-                        class="day-track__panel"
-                        x-show="open === {{ $i }}"
-                        x-cloak
-                    >
-                        <div class="day-track__body">
-                            <div class="day-track__copy">
-                                @if(!empty($day['description']))
-                                    <p class="text-muted leading-relaxed">{{ $day['description'] }}</p>
-                                @endif
+                    <div class="day-chapter__body">
+                        @if($dayYoutube || $dayVideo || $dayImageUrls !== [])
+                            <div class="day-chapter__visual">
+                                <div class="day-chapter__stage">
+                                    @if($dayYoutube || $dayVideo)
+                                        <figure class="day-chapter__frame day-chapter__frame--video">
+                                            @if($dayYoutube)
+                                                <iframe
+                                                    src="{{ $dayYoutube }}"
+                                                    title="{{ $day['title'] ?? $journey->name }}"
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                    referrerpolicy="strict-origin-when-cross-origin"
+                                                    allowfullscreen
+                                                    loading="lazy"
+                                                ></iframe>
+                                            @else
+                                                <video
+                                                    controls
+                                                    playsinline
+                                                    preload="metadata"
+                                                    @if($dayPoster) poster="{{ $dayPoster }}" @endif
+                                                >
+                                                    <source src="{{ $dayVideo }}" type="video/mp4">
+                                                </video>
+                                            @endif
+                                        </figure>
+                                    @elseif($heroImage)
+                                        <figure class="day-chapter__frame day-chapter__frame--hero">
+                                            <img
+                                                src="{{ $heroImage }}"
+                                                alt="{{ $day['title'] ?? $journey->name }}"
+                                                loading="lazy"
+                                                decoding="async"
+                                            >
+                                        </figure>
+                                    @endif
 
-                                @if($meals !== [])
-                                    <div class="day-meals mt-5">
-                                        <p class="text-xs tracking-[0.16em] uppercase text-muted mb-2">Meals</p>
-                                        <div class="day-meals__chips">
-                                            @foreach($meals as $code)
-                                                <span class="day-meals__chip">{{ ['B' => 'Breakfast', 'L' => 'Lunch', 'D' => 'Dinner'][$code] ?? $code }}</span>
+                                    @if($sideImages !== [])
+                                        <div class="day-chapter__thumbs">
+                                            @foreach($sideImages as $imageUrl)
+                                                <figure class="day-chapter__frame day-chapter__frame--thumb">
+                                                    <img
+                                                        src="{{ $imageUrl }}"
+                                                        alt="{{ $day['title'] ?? $journey->name }}"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                    >
+                                                </figure>
                                             @endforeach
                                         </div>
-                                    </div>
-                                @endif
-
-                                @if($stayLabel)
-                                    <div class="day-lodging mt-6">
-                                        <p class="text-xs tracking-[0.16em] uppercase text-muted mb-2">Overnight</p>
-                                        @if($stay)
-                                            <a href="{{ route('stays.show', $stay) }}" class="day-lodging__link">
-                                                <span class="font-display text-xl text-charcoal">{{ $stay->name }}</span>
-                                                @if($stay->location)
-                                                    <span class="block text-sm text-muted mt-1">{{ $stay->location }}</span>
-                                                @endif
-                                            </a>
-                                        @else
-                                            <p class="font-display text-xl text-charcoal">{{ $stayLabel }}</p>
-                                        @endif
-                                    </div>
-                                @endif
+                                    @elseif($heroImage && ($dayYoutube || $dayVideo))
+                                        <div class="day-chapter__thumbs day-chapter__thumbs--solo">
+                                            <figure class="day-chapter__frame day-chapter__frame--thumb">
+                                                <img
+                                                    src="{{ $heroImage }}"
+                                                    alt="{{ $day['title'] ?? $journey->name }}"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                >
+                                            </figure>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
+                        @endif
 
-                            @if($dayImage)
-                                <figure class="day-track__media">
-                                    <img src="{{ $dayImage }}" alt="{{ $day['title'] ?? $journey->name }}" loading="lazy" decoding="async">
-                                </figure>
+                        <div class="day-chapter__copy">
+                            <p class="day-chapter__label">Day {{ $day['day'] ?? $loop->iteration }}</p>
+                            <h3 class="day-chapter__title font-display">{{ $day['title'] ?? '' }}</h3>
+                            @if(! empty($day['description']))
+                                <p class="day-chapter__text">{{ $day['description'] }}</p>
+                            @endif
+
+                            @if($mealLabels !== [] || $stayLabel)
+                                <dl class="day-chapter__meta">
+                                    @if($mealLabels !== [])
+                                        <div>
+                                            <dt>Meals</dt>
+                                            <dd>{{ implode(' · ', $mealLabels) }}</dd>
+                                        </div>
+                                    @endif
+                                    @if($stayLabel)
+                                        <div>
+                                            <dt>Overnight</dt>
+                                            <dd>{{ $stayLabel }}</dd>
+                                        </div>
+                                    @endif
+                                </dl>
                             @endif
                         </div>
                     </div>
@@ -338,72 +357,19 @@
 </section>
 @endif
 
-@if($hasDestinations)
-<section class="surface surface--beige py-16 lg:py-20 overflow-hidden">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <h2 class="font-display text-4xl text-charcoal mb-8 reveal">Destinations</h2>
-        <div class="editorial-rail reveal-stagger">
-            @foreach($journey->destinations as $destination)
-                <x-destination-card :destination="$destination" />
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
-@if($hasStays)
-<section id="stays" class="surface surface--beige py-16 lg:py-20 overflow-hidden scroll-mt-28">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <div class="reveal mb-8 max-w-2xl">
-            <h2 class="font-display text-4xl text-charcoal">Selected stays</h2>
-            <p class="mt-3 text-muted">Places we have selected for their location, character and ability to complement your journey. We do not own these lodges.</p>
-        </div>
-        <div class="editorial-rail reveal-stagger">
-            @foreach($journey->stays as $stay)
-                <x-stay-card :stay="$stay" />
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
-@if($journey->experiences->isNotEmpty())
-<section class="surface surface--beige py-16 lg:py-20 overflow-hidden">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <h2 class="font-display text-4xl text-charcoal mb-8 reveal">Experiences</h2>
-        <div class="filmstrip reveal-stagger">
-            @foreach($journey->experiences as $experience)
-                <x-experience-card :experience="$experience" />
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
-@if($hasMap)
-<section id="map" class="surface surface--beige pb-4 scroll-mt-28">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 mb-6">
-        <h2 class="font-display text-4xl text-charcoal reveal">Map</h2>
-    </div>
-    <div class="aspect-[16/9] lg:aspect-[21/9] bg-forest/5">
-        <iframe src="{{ $journey->map_embed_url }}" class="h-full w-full border-0" loading="lazy" title="Journey map"></iframe>
-    </div>
-</section>
-@endif
-
-<section id="included" class="surface surface--beige py-16 lg:py-20 scroll-mt-28">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 grid gap-12 md:grid-cols-2 reveal">
+<section id="included" class="surface surface--beige py-10 sm:py-14 lg:py-20 scroll-mt-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8 grid gap-10 sm:gap-12 md:grid-cols-2 reveal">
         <div>
-            <h2 class="font-display text-3xl text-charcoal mb-5">What’s included</h2>
-            <ul class="space-y-3 text-muted">
+            <h2 class="font-display text-2xl sm:text-3xl text-charcoal mb-4 sm:mb-5">What’s included</h2>
+            <ul class="space-y-3 text-muted text-[0.95rem] sm:text-base">
                 @foreach($journey->included ?? [] as $item)
                     <li class="flex gap-3"><span class="text-forest mt-1" aria-hidden="true">—</span><span>{{ $item }}</span></li>
                 @endforeach
             </ul>
         </div>
         <div>
-            <h2 class="font-display text-3xl text-charcoal mb-5">What’s not included</h2>
-            <ul class="space-y-3 text-muted">
+            <h2 class="font-display text-2xl sm:text-3xl text-charcoal mb-4 sm:mb-5">What’s not included</h2>
+            <ul class="space-y-3 text-muted text-[0.95rem] sm:text-base">
                 @foreach($journey->not_included ?? [] as $item)
                     <li class="flex gap-3"><span class="text-forest/40 mt-1" aria-hidden="true">—</span><span>{{ $item }}</span></li>
                 @endforeach
@@ -412,60 +378,31 @@
     </div>
 </section>
 
-@if($journey->practical)
-<section class="surface surface--beige py-16">
-    <div class="mx-auto max-w-3xl px-5 lg:px-8 reveal">
-        <h2 class="font-display text-3xl text-charcoal mb-4">Practical information</h2>
-        <div class="prose-safari">{!! $journey->practical !!}</div>
+@if($hasMap)
+<section id="map" class="surface surface--beige pb-4 scroll-mt-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8 mb-5 sm:mb-6">
+        <h2 class="font-display text-3xl sm:text-4xl text-charcoal reveal">Map</h2>
+    </div>
+    <div class="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] bg-forest/5">
+        <iframe src="{{ $journey->map_embed_url }}" class="h-full w-full border-0" loading="lazy" title="Journey map"></iframe>
     </div>
 </section>
 @endif
 
-@if($journey->images->isNotEmpty())
-<section class="surface surface--beige py-16 lg:py-20">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <h2 class="font-display text-4xl text-charcoal mb-8 reveal">Gallery</h2>
-        <div class="gallery-mosaic reveal-stagger">
-            @foreach($journey->images as $image)
-                <img src="{{ $image->url() }}" alt="{{ $image->alt ?: $journey->name }}" loading="lazy" decoding="async">
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
-<section class="surface surface--beige py-16 lg:py-24">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <h2 class="font-display text-4xl text-charcoal mb-8 reveal">Guest reviews</h2>
-
-        @if($journey->reviews->isNotEmpty())
-            <div class="grid gap-10 md:grid-cols-2 mb-12 reveal-stagger">
-                @foreach($journey->reviews as $review)
-                    <blockquote>
-                        <p class="font-display text-2xl md:text-3xl text-charcoal leading-snug">“{{ $review->quote }}”</p>
-                        <footer class="mt-4 text-sm text-muted">
-                            {{ $review->guest_name }}@if($review->guest_country)<span> · {{ $review->guest_country }}</span>@endif
-                        </footer>
-                    </blockquote>
-                @endforeach
-            </div>
-        @else
-            <p class="text-muted mb-10 max-w-xl">Travellers who have taken this journey will share their experiences here once reviews are approved.</p>
-        @endif
-
-        <div class="max-w-2xl">
-            <livewire:review-form :journey="$journey" :key="'review-form-'.$journey->id" />
-        </div>
-    </div>
-</section>
-
-@if($related->isNotEmpty())
-<section class="surface surface--beige py-16 lg:py-20 overflow-hidden">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        <h2 class="font-display text-4xl text-charcoal mb-8 reveal">Related journeys</h2>
-        <div class="filmstrip reveal-stagger">
-            @foreach($related as $item)
-                <x-journey-card :journey="$item" />
+@if($photoUrls->isNotEmpty())
+<section id="photos" class="surface surface--beige py-10 sm:py-14 lg:py-24 scroll-mt-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl text-charcoal mb-6 sm:mb-10 reveal">Photos</h2>
+        <div class="journey-photos reveal-stagger">
+            @foreach($photoUrls as $index => $url)
+                <figure class="journey-photos__item {{ $index % 5 === 0 ? 'journey-photos__item--wide' : '' }}">
+                    <img
+                        src="{{ $url }}"
+                        alt="{{ $journey->name }}"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                </figure>
             @endforeach
         </div>
     </div>
@@ -482,8 +419,8 @@
 <div class="journey-sticky-bar" aria-label="Journey actions">
     <div class="journey-sticky-bar__inner">
         <div class="journey-sticky-bar__meta">
-            <p class="font-display text-lg text-charcoal leading-tight truncate">{{ $journey->name }}</p>
-            <p class="text-xs tracking-[0.08em] uppercase text-muted mt-0.5">
+            <p class="font-display text-base sm:text-lg text-charcoal leading-tight truncate">{{ $journey->name }}</p>
+            <p class="text-[10px] sm:text-xs tracking-[0.08em] uppercase text-muted mt-0.5">
                 @if($journey->duration_label){{ $journey->duration_label }} · @endif{{ $journey->priceLabel() }}
             </p>
         </div>

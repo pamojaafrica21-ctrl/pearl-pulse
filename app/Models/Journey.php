@@ -8,6 +8,7 @@ use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasVideo;
 use App\Models\Concerns\Publishable;
 use App\Services\ImageUploader;
+use App\Services\VideoUploader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -154,6 +155,61 @@ class Journey extends Model
         }
 
         return app(ImageUploader::class)->thumbUrl($path) ?: $this->dayImageUrl($path);
+    }
+
+    /**
+     * Storage paths for a day — supports legacy single `image_path` and `image_paths[]`.
+     *
+     * @param  array<string, mixed>  $day
+     * @return list<string>
+     */
+    public function dayImagePaths(array $day): array
+    {
+        $paths = [];
+
+        if (! empty($day['image_paths']) && is_array($day['image_paths'])) {
+            foreach ($day['image_paths'] as $path) {
+                $path = trim((string) $path);
+                if ($path !== '') {
+                    $paths[] = $path;
+                }
+            }
+        }
+
+        if (! empty($day['image_path'])) {
+            $legacy = trim((string) $day['image_path']);
+            if ($legacy !== '') {
+                array_unshift($paths, $legacy);
+            }
+        }
+
+        return array_values(array_unique($paths));
+    }
+
+    /**
+     * @param  array<string, mixed>  $day
+     * @return list<string>
+     */
+    public function dayImageUrls(array $day): array
+    {
+        return array_values(array_filter(array_map(
+            fn (string $path) => $this->dayImageUrl($path),
+            $this->dayImagePaths($day)
+        )));
+    }
+
+    /**
+     * @param  array<string, mixed>  $day
+     */
+    public function dayVideoUrl(array $day): ?string
+    {
+        if (! empty($day['video_path'])) {
+            return app(VideoUploader::class)->url((string) $day['video_path']);
+        }
+
+        $url = trim((string) ($day['video_url'] ?? ''));
+
+        return $url !== '' ? $url : null;
     }
 
     /**

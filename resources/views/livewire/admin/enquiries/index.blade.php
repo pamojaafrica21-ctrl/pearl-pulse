@@ -5,7 +5,7 @@
                 <button
                     type="button"
                     wire:click="$set('status', '{{ $value }}')"
-                    class="px-3 py-1.5 text-xs tracking-[0.12em] uppercase border {{ $status === $value ? 'bg-forest text-sand border-forest' : 'border-sand-deep text-forest' }}"
+                    class="px-3 py-1.5 text-xs tracking-[0.12em] uppercase border {{ $status === $value ? 'bg-earth text-sand border-earth' : 'border-sand-deep text-earth' }}"
                 >{{ $label }}</button>
             @endforeach
         </div>
@@ -127,9 +127,9 @@
                     <button type="button" wire:click="mark({{ $viewingEnquiry->id }}, 'proposal_sent')" class="px-3 py-1.5 text-xs border border-sand-deep">Proposal sent</button>
                     <button type="button" wire:click="mark({{ $viewingEnquiry->id }}, 'lost')" class="px-3 py-1.5 text-xs border border-sand-deep">Lost</button>
                     @if($viewingEnquiry->booking)
-                        <a href="{{ route('admin.bookings.edit', $viewingEnquiry->booking) }}" wire:navigate class="px-3 py-1.5 text-xs bg-forest text-sand">Booking {{ $viewingEnquiry->booking->reference }}</a>
+                        <a href="{{ route('admin.bookings.edit', $viewingEnquiry->booking) }}" wire:navigate class="px-3 py-1.5 text-xs bg-earth text-sand">Booking {{ $viewingEnquiry->booking->reference }}</a>
                     @else
-                        <button type="button" wire:click="convert({{ $viewingEnquiry->id }})" class="px-3 py-1.5 text-xs bg-forest text-sand">Convert to booking</button>
+                        <button type="button" wire:click="convert({{ $viewingEnquiry->id }})" class="px-3 py-1.5 text-xs bg-earth text-sand">Convert to booking</button>
                     @endif
                 </div>
 

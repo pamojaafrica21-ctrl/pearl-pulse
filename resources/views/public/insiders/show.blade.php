@@ -6,11 +6,7 @@
 @section('content')
 <article class="bg-beige pt-16 pb-20">
     <div class="mx-auto max-w-3xl px-5 lg:px-8">
-        <x-breadcrumbs tone="dark" :items="[
-            ['label' => 'Insiders', 'href' => route('insiders.index')],
-            ['label' => $article->title],
-        ]" />
-        <p class="text-xs tracking-[0.22em] uppercase text-muted mt-6">{{ $article->typeLabel() }}</p>
+        <p class="text-xs tracking-[0.22em] uppercase text-muted">{{ $article->typeLabel() }}</p>
         <h1 class="font-display text-4xl md:text-6xl text-charcoal mt-3">{{ $article->title }}</h1>
         @if($article->excerpt)
             <p class="mt-4 text-lg text-muted">{{ $article->excerpt }}</p>

@@ -56,7 +56,7 @@ class JourneyController extends Controller
     {
         abort_unless($journey->isPublished(), 404);
 
-        $journey->load(['countries', 'destinations.country', 'experiences', 'stays', 'reviews' => fn ($q) => $q->published(), 'images']);
+        $journey->load(['countries', 'images']);
 
         $itineraryStayIds = $journey->itineraryStayIds();
         $itineraryStays = $itineraryStayIds === []
@@ -67,17 +67,8 @@ class JourneyController extends Controller
                 ->get()
                 ->keyBy('id');
 
-        $related = Journey::query()
-            ->published()
-            ->whereKeyNot($journey->id)
-            ->with('countries')
-            ->orderBy('sort_order')
-            ->take(3)
-            ->get();
-
         return view('public.journeys.show', [
             'journey' => $journey,
-            'related' => $related,
             'itineraryStays' => $itineraryStays,
         ]);
     }

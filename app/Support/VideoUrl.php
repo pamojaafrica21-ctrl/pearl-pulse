@@ -92,6 +92,24 @@ class VideoUrl
     }
 
     /**
+     * Player-style YouTube embed for inline content (itinerary days, etc.).
+     */
+    public static function youtubePlayerEmbedUrl(?string $url): ?string
+    {
+        $id = self::youtubeId($url);
+        if ($id === null) {
+            return null;
+        }
+
+        return 'https://www.youtube.com/embed/'.$id.'?'.http_build_query([
+            'rel' => 0,
+            'modestbranding' => 1,
+            'playsinline' => 1,
+            'iv_load_policy' => 3,
+        ]);
+    }
+
+    /**
      * Best-effort poster image for a YouTube URL.
      */
     public static function youtubePosterUrl(?string $url): ?string

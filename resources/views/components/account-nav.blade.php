@@ -46,14 +46,14 @@
                         href="{{ $link['href'] }}"
                         @class([
                             'px-4 py-2.5 text-[13px] tracking-[0.14em] uppercase transition border',
-                            'border-forest bg-forest text-white' => $active === $key,
-                            'border-charcoal/15 text-charcoal/70 hover:border-forest hover:text-forest' => $active !== $key,
+                            'border-earth bg-earth text-white' => $active === $key,
+                            'border-charcoal/15 text-charcoal/70 hover:border-earth hover:text-earth' => $active !== $key,
                         ])
                     >
                         {{ $link['label'] }}
                     </a>
                 @endforeach
-                <a href="{{ route('plan') }}" class="px-4 py-2.5 text-[13px] tracking-[0.14em] uppercase border border-charcoal/15 text-charcoal/70 hover:border-forest hover:text-forest transition">
+                <a href="{{ route('plan') }}" class="px-4 py-2.5 text-[13px] tracking-[0.14em] uppercase border border-charcoal/15 text-charcoal/70 hover:border-earth hover:text-earth transition">
                     Plan a journey
                 </a>
             </nav>

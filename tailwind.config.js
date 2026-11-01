@@ -18,6 +18,10 @@ export default {
                     DEFAULT: '#254520',
                     light: '#335525',
                 },
+                earth: {
+                    DEFAULT: '#5c4533',
+                    light: '#72604a',
+                },
                 sand: {
                     DEFAULT: '#ebe4d4',
                     deep: '#d5c3a3',
