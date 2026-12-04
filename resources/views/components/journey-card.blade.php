@@ -13,7 +13,43 @@
         ?: ($countries ? \Illuminate\Support\Str::before($countries, ' · ') : 'Safari');
 @endphp
 
-@if($isSignature)
+@if($variant === 'row')
+    @php
+        $rowCover = $journey->coverUrl() ?: $cover;
+        $rowMeta = collect([
+            $journey->days ? $journey->days.' days' : $journey->duration_label,
+            $countries,
+            'Private',
+        ])->filter()->join(' · ');
+        $rowRoute = $journey->routeLine();
+        $rowCaption = $journey->destinations->first()?->name ?? $journey->countries->first()?->name;
+    @endphp
+    <a href="{{ route('journeys.show', $journey) }}" {{ $attributes->class(['pp-jrow group']) }}>
+        <div class="pp-jrow__media">
+            @if($rowCover)
+                <img src="{{ $cover ?: $rowCover }}" alt="{{ $journey->name }}" loading="lazy" decoding="async">
+            @endif
+            @if($rowCaption)
+                <span class="pp-jrow__caption">{{ $rowCaption }}</span>
+            @endif
+        </div>
+        <div class="pp-jrow__body">
+            <p class="pp-jrow__meta">{{ $rowMeta }}</p>
+            <h3 class="pp-jrow__title">{{ $journey->name }}</h3>
+            @if($journey->teaser)
+                <p class="pp-jrow__teaser">{{ $journey->teaser }}</p>
+            @endif
+            @if($rowRoute)
+                <p class="pp-jrow__route">{{ $rowRoute }}</p>
+            @endif
+        </div>
+        <div class="pp-jrow__aside">
+            <span class="pp-jrow__tiers">{{ $journey->tiersLabel() }}</span>
+            <span class="pp-jrow__price">Private proposal</span>
+            <span class="pp-btn pp-btn--dark pp-btn--small pp-jrow__cta">View journey</span>
+        </div>
+    </a>
+@elseif($isSignature)
     <a
         href="{{ route('journeys.show', $journey) }}"
         {{ $attributes->class(['journey-card journey-card--signature group']) }}

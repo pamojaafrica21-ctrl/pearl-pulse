@@ -61,12 +61,17 @@ class EnquiryForm extends Component
     {
         $this->destinationId = $destinationId;
         $this->journeySlug = $journeySlug;
-        $this->variant = in_array($variant, ['plan', 'contact'], true) ? $variant : 'plan';
+        $this->variant = in_array($variant, ['plan', 'contact', 'proposal'], true) ? $variant : 'plan';
     }
 
     public function isContactVariant(): bool
     {
         return $this->variant === 'contact';
+    }
+
+    public function isProposalVariant(): bool
+    {
+        return $this->variant === 'proposal';
     }
 
     protected function rules(): array
@@ -81,6 +86,15 @@ class EnquiryForm extends Component
 
         if ($this->isContactVariant()) {
             return $rules;
+        }
+
+        if ($this->isProposalVariant()) {
+            return array_merge($rules, [
+                'message' => ['nullable', 'string', 'max:20000'],
+                'travellers' => ['nullable', 'string', 'max:40'],
+                'travelDateFrom' => ['nullable', 'date'],
+                'travelDateTo' => ['nullable', 'date', 'after_or_equal:travelDateFrom'],
+            ]);
         }
 
         return array_merge($rules, [
@@ -108,6 +122,10 @@ class EnquiryForm extends Component
             ? Journey::query()->where('slug', $this->journeySlug)->first()
             : null;
 
+        if ($this->isProposalVariant() && trim($this->message) === '') {
+            $this->message = 'Private proposal request'.($journey ? ' for '.$journey->name : '').'.';
+        }
+
         $enquiry = Enquiry::query()->create([
             'user_id' => Enquiry::matchingUserId($this->email),
             'destination_id' => $this->destinationId,
@@ -127,7 +145,7 @@ class EnquiryForm extends Component
             'preferences' => $this->isContactVariant() ? null : ($this->preferences ?: null),
             'status' => 'new',
             'channel' => Enquiry::CHANNEL_WEBSITE,
-            'source' => $this->isContactVariant() ? 'contact' : 'plan',
+            'source' => $this->isContactVariant() ? 'contact' : ($this->isProposalVariant() ? 'proposal' : 'plan'),
         ]);
 
         $enquiry->load(['destination', 'journey']);

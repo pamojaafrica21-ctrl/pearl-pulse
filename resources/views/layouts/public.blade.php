@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=cormorant-garamond:400,500,600,700|great-vibes:400|outfit:300,400,500,600&display=swap" rel="stylesheet" />
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/redesign.css', 'resources/js/app.js'])
     @livewireStyles
     @stack('head')
 </head>
@@ -140,38 +140,6 @@
             new ResizeObserver(set).observe($el);
         })"
     >
-    {{-- Utility bar — quieter, collapses on scroll --}}
-    <div class="site-utility bg-earth text-white" data-site-utility>
-        <div class="site-utility__inner mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 lg:px-8">
-            <div class="flex min-w-0 items-center gap-x-3 sm:gap-x-5">
-                @if($siteContact['phone'] ?? null)
-                    <a class="utility-link shrink-0" href="tel:{{ preg_replace('/\s+/', '', $siteContact['phone']) }}">{{ $siteContact['phone'] }}</a>
-                @endif
-                @if($siteContact['email'] ?? null)
-                    <a class="utility-link site-utility__email truncate" href="mailto:{{ $siteContact['email'] }}">{{ $siteContact['email'] }}</a>
-                @endif
-            </div>
-            <div class="flex shrink-0 items-center gap-x-3 sm:gap-x-5">
-                @auth
-                    @if(auth()->user()->isAdmin())
-                        <a class="utility-link" href="{{ route('admin.dashboard') }}">Admin</a>
-                    @else
-                        <a class="utility-link site-utility__account" href="{{ route('account.favorites') }}">My journeys</a>
-                        <a class="utility-link site-utility__account" href="{{ route('account.requests') }}">My requests</a>
-                        <a class="utility-link" href="{{ route('account.profile') }}">Profile</a>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="utility-link">Sign out</button>
-                    </form>
-                @else
-                    <a class="utility-link" href="{{ route('login') }}">Sign in</a>
-                    <a class="utility-link" href="{{ route('register') }}">Register</a>
-                @endauth
-            </div>
-        </div>
-    </div>
-
     <header
         class="border-b border-charcoal/8 bg-cream/95 backdrop-blur"
         data-site-header
@@ -463,10 +431,6 @@
 
     @stack('before-footer')
 
-    <div class="footer-separator" aria-hidden="true">
-        <span class="footer-separator__script">Feel The Nature</span>
-    </div>
-
     <div class="site-closer relative isolate overflow-hidden text-sand">
         <div class="relative z-10">
 
@@ -610,13 +574,29 @@
                     </div>
                 </div>
                 <div class="border-t border-white/12">
-                    <div class="mx-auto flex max-w-7xl flex-col items-center gap-3 px-5 py-6 text-center text-xs tracking-wide text-white/55 md:flex-row md:justify-between md:text-left lg:px-8">
+                    <div class="mx-auto flex max-w-7xl flex-col items-center gap-3 px-5 py-6 pb-24 text-center text-xs tracking-wide text-white/55 md:flex-row md:justify-between md:pb-6 md:pr-24 md:text-left lg:px-8 lg:pr-24">
                         <p>&copy; {{ date('Y') }} Pearl Pulse Safaris. All rights reserved.</p>
                         <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label="Legal">
                             <a href="{{ route('legal', 'privacy') }}" class="footer-legal-link">Privacy</a>
                             <a href="{{ route('legal', 'terms') }}" class="footer-legal-link">Terms</a>
                             <a href="{{ route('legal', 'cancellation') }}" class="footer-legal-link">Cancellation</a>
                             <a href="{{ route('legal', 'cookies') }}" class="footer-legal-link">Cookies</a>
+                            @auth
+                                @if(auth()->user()->isAdmin())
+                                    <a href="{{ route('admin.dashboard') }}" class="footer-legal-link">Admin</a>
+                                @else
+                                    <a href="{{ route('account.favorites') }}" class="footer-legal-link">My journeys</a>
+                                    <a href="{{ route('account.requests') }}" class="footer-legal-link">My requests</a>
+                                    <a href="{{ route('account.profile') }}" class="footer-legal-link">Profile</a>
+                                @endif
+                                <form method="POST" action="{{ route('logout') }}" class="inline">
+                                    @csrf
+                                    <button type="submit" class="footer-legal-link">Sign out</button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" class="footer-legal-link">Sign in</a>
+                                <a href="{{ route('register') }}" class="footer-legal-link">Register</a>
+                            @endauth
                         </nav>
                     </div>
                 </div>

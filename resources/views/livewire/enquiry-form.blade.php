@@ -1,4 +1,53 @@
-@if($variant === 'contact')
+@if($variant === 'proposal')
+    <div class="enquiry-flow enquiry-flow--proposal">
+        @if($submitted)
+            <p class="pp-eyebrow pp-eyebrow--light">Request received</p>
+            <h3 class="font-display text-3xl text-white">Thank you</h3>
+            <p class="mt-3 text-white/75 leading-relaxed">We will reply within one working day with dates, stays and an honest view on seasons.</p>
+        @else
+            <form wire:submit="submit" class="space-y-5">
+                <div>
+                    <label for="proposal-name" class="block text-[0.64rem] tracking-[0.22em] uppercase mb-2">Name</label>
+                    <input id="proposal-name" type="text" wire:model="name" class="w-full border-white/25 bg-transparent text-white placeholder-white/40 focus:border-white focus:ring-0">
+                    @error('name') <p class="mt-1 text-sm text-red-300">{{ $message }}</p> @enderror
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <p class="block text-[0.64rem] tracking-[0.22em] uppercase mb-2">Travel dates</p>
+                        <div class="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+                            <label class="block normal-case tracking-normal text-xs text-white/60">From
+                                <input id="proposal-from" type="date" wire:model="travelDateFrom" class="mt-1 w-full border-white/25 bg-transparent text-white focus:border-white focus:ring-0 [color-scheme:dark]">
+                            </label>
+                            <label class="block normal-case tracking-normal text-xs text-white/60">To
+                                <input type="date" wire:model="travelDateTo" class="mt-1 w-full border-white/25 bg-transparent text-white focus:border-white focus:ring-0 [color-scheme:dark]">
+                            </label>
+                        </div>
+                        @error('travelDateTo') <p class="mt-1 text-sm text-red-300">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="proposal-travellers" class="block text-[0.64rem] tracking-[0.22em] uppercase mb-2">Travellers</label>
+                        <input id="proposal-travellers" type="text" wire:model="travellers" placeholder="e.g. 2" class="w-full border-white/25 bg-transparent text-white placeholder-white/40 focus:border-white focus:ring-0">
+                    </div>
+                </div>
+                <div>
+                    <label for="proposal-email" class="block text-[0.64rem] tracking-[0.22em] uppercase mb-2">Email</label>
+                    <input id="proposal-email" type="email" wire:model="email" class="w-full border-white/25 bg-transparent text-white placeholder-white/40 focus:border-white focus:ring-0">
+                    @error('email') <p class="mt-1 text-sm text-red-300">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="proposal-message" class="block text-[0.64rem] tracking-[0.22em] uppercase mb-2">Anything we should know (optional)</label>
+                    <textarea id="proposal-message" rows="3" wire:model="message" class="w-full border-white/25 bg-transparent text-white placeholder-white/40 focus:border-white focus:ring-0"></textarea>
+                </div>
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button type="submit" class="pp-btn pp-btn--light" wire:loading.attr="disabled">
+                        <span wire:loading.remove wire:target="submit">Request proposal</span>
+                        <span wire:loading wire:target="submit">Sending…</span>
+                    </button>
+                </div>
+            </form>
+        @endif
+    </div>
+@elseif($variant === 'contact')
     <div class="enquiry-flow enquiry-flow--contact h-full">
         @if($submitted)
             <div class="surface surface--white border border-charcoal/8 px-6 py-8 sm:px-10 h-full">
