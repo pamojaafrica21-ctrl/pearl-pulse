@@ -62,8 +62,12 @@ class JourneyFinder extends Component
 
     public const TOTAL_STEPS = 7;
 
-    public function mount(): void
+    public function mount(?string $startTravellers = null): void
     {
+        if ($startTravellers !== null && ctype_digit($startTravellers) && (int) $startTravellers > 0) {
+            $this->travellers = (string) min((int) $startTravellers, 50);
+        }
+
         $this->prefillFromAuth();
     }
 

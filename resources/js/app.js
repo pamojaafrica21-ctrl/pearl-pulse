@@ -397,6 +397,10 @@ function boot() {
     initCardScrollers();
     initHeaderShrink();
     initYouTubeHeroes();
+
+    if (document.querySelector('[data-route-map], [data-journeys-map]')) {
+        import('./journey-map.js').then((module) => module.initMaps());
+    }
 }
 
 document.addEventListener('DOMContentLoaded', boot);

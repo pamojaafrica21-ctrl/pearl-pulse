@@ -389,6 +389,11 @@ class ContentSeeder extends Seeder
                     'not_included' => ['International flights', 'Visa fees', 'Travel insurance', 'Drinks and personal extras', 'Tips (we will suggest a fair range)'],
                     'best_time' => 'We match dates to wildlife, weather, and permit availability — not a generic high season.',
                     'practical' => '<p>This journey can be shortened, extended, or combined with another country. Gorilla permits, conservancy fees, and crater rules change; we confirm the current picture in your proposal before you pay a deposit.</p><p>Tell us about fitness, children, photography, and whether you want more forest or more plains. We would rather adjust the outline than surprise you on the ground.</p>',
+                    'pace' => $item['pace'] ?? 'Unhurried',
+                    'vehicle' => 'Private vehicle',
+                    'tiers' => ['essential', 'premium'],
+                    'season_tags' => $this->journeySeasonTags($item),
+                    'route_stops' => $this->journeyRouteStops($item),
                     'price_mode' => $item['price_mode'],
                     'price_from' => $item['price_from'] ?? null,
                     'map_embed_url' => $item['map_embed_url'] ?? $this->journeyMapEmbed($item),
@@ -415,10 +420,19 @@ class ContentSeeder extends Seeder
                 fn ($slug) => $experiences[$slug]->id ?? null,
                 $item['experiences']
             ))));
-            $journey->stays()->sync(array_values(array_filter(array_map(
-                fn ($slug) => $stays[$slug]->id ?? null,
-                $item['stays']
-            ))));
+            $staySync = [];
+            foreach (array_values($item['stays']) as $order => $slug) {
+                if (! isset($stays[$slug])) {
+                    continue;
+                }
+                $nights = collect($item['itinerary'] ?? [])->where('stay_slug', $slug)->count();
+                $staySync[$stays[$slug]->id] = [
+                    'tier' => 'both',
+                    'nights' => $nights > 0 ? $nights : null,
+                    'sort_order' => $order,
+                ];
+            }
+            $journey->stays()->sync($staySync);
 
             $this->seedJourneyGallery($journey, $item['slug']);
 
@@ -523,6 +537,85 @@ class ContentSeeder extends Seeder
      *
      * @param  array<string, mixed>  $item
      */
+    /**
+     * @param  array<string, mixed>  $item
+     * @return list<string>
+     */
+    protected function journeySeasonTags(array $item): array
+    {
+        $countries = $item['countries'] ?? [];
+
+        if (in_array('kenya', $countries, true) || in_array('tanzania', $countries, true)) {
+            return ['Jun–Oct', 'Jan–Feb'];
+        }
+
+        return ['Jun–Sep', 'Dec–Feb'];
+    }
+
+    /**
+     * Ordered route stops with approximate coordinates, derived from the journey's destinations.
+     *
+     * @param  array<string, mixed>  $item
+     * @return list<array{name: string, nights: int|null, lat: float, lng: float}>
+     */
+    protected function journeyRouteStops(array $item): array
+    {
+        $places = [
+            'bwindi-impenetrable-forest' => ['Bwindi', -1.0450, 29.6700],
+            'kibale-forest' => ['Kibale', 0.4500, 30.3600],
+            'queen-elizabeth-national-park' => ['Queen Elizabeth', -0.1800, 30.0000],
+            'murchison-falls' => ['Murchison Falls', 2.2800, 31.6800],
+            'lake-mburo' => ['Lake Mburo', -0.6300, 30.9500],
+            'volcanoes-national-park' => ['Volcanoes', -1.4700, 29.5300],
+            'akagera-national-park' => ['Akagera', -1.8500, 30.7500],
+            'masai-mara' => ['Maasai Mara', -1.4900, 35.1400],
+            'amboseli' => ['Amboseli', -2.6500, 37.2600],
+            'samburu' => ['Samburu', 0.6000, 37.5400],
+            'serengeti' => ['Serengeti', -2.3300, 34.8300],
+            'ngorongoro' => ['Ngorongoro', -3.2000, 35.5000],
+            'tarangire' => ['Tarangire', -3.8400, 36.0000],
+            'zanzibar' => ['Zanzibar', -6.1650, 39.2000],
+        ];
+        $gateways = [
+            'uganda' => ['Entebbe', 0.0500, 32.4600],
+            'rwanda' => ['Kigali', -1.9500, 30.0600],
+            'kenya' => ['Nairobi', -1.2900, 36.8200],
+            'tanzania' => ['Arusha', -3.3700, 36.6800],
+        ];
+
+        $countries = $item['countries'] ?? [];
+        $stops = [];
+
+        $start = $gateways[$countries[0] ?? 'uganda'] ?? null;
+        if ($start) {
+            $stops[] = $start;
+        }
+        foreach ($item['destinations'] ?? [] as $slug) {
+            if (isset($places[$slug])) {
+                $stops[] = $places[$slug];
+            }
+        }
+        $end = $gateways[end($countries) ?: 'uganda'] ?? null;
+        if ($end && $start) {
+            $stops[] = $end;
+        }
+
+        $days = (int) ($item['days'] ?? 0);
+        $middle = max(count($stops) - 2, 1);
+        $nightsEach = max((int) floor(max($days - 2, 1) / $middle), 1);
+
+        return collect($stops)->values()->map(function ($stop, $i) use ($stops, $nightsEach) {
+            $isEdge = $i === 0 || $i === count($stops) - 1;
+
+            return [
+                'name' => $stop[0],
+                'nights' => $isEdge ? ($i === 0 ? 1 : null) : $nightsEach,
+                'lat' => $stop[1],
+                'lng' => $stop[2],
+            ];
+        })->all();
+    }
+
     protected function journeyMapEmbed(array $item): string
     {
         $places = [
@@ -807,7 +900,7 @@ class ContentSeeder extends Seeder
             [
                 'privacy',
                 'Privacy Policy',
-                '<p>Pearl Pulse Safaris (“we”, “us”) respects your privacy. This policy explains what information we collect when you use pearlpulse.com or enquire with us, how we use it, and your choices.</p>'.
+                '<p>Pearl Pulse Safaris (“we”, “us”) respects your privacy. This policy explains what information we collect when you use www.pearlpulsesafaris.com or enquire with us, how we use it, and your choices.</p>'.
                 '<h2>Information we collect</h2>'.
                 '<p>We may collect your name, email address, phone or WhatsApp number, travel preferences, and message content when you submit an enquiry, create an account, or otherwise contact us. We also collect technical data such as IP address, browser type, and pages visited (including via cookies — see our Cookie Policy).</p>'.
                 '<h2>How we use information</h2>'.

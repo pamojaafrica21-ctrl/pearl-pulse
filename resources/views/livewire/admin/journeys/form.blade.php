@@ -41,6 +41,29 @@
                 <label class="block text-xs tracking-[0.14em] uppercase text-muted mb-2">Best time</label>
                 <input type="text" wire:model="best_time" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
             </div>
+            <div>
+                <label class="block text-xs tracking-[0.14em] uppercase text-muted mb-2">Pace</label>
+                <select wire:model="pace" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
+                    @foreach(['Unhurried', 'Balanced', 'Active'] as $paceOption)
+                        <option value="{{ $paceOption }}">{{ $paceOption }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs tracking-[0.14em] uppercase text-muted mb-2">Vehicle</label>
+                <input type="text" wire:model="vehicle" placeholder="Private vehicle" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
+            </div>
+            <div>
+                <label class="block text-xs tracking-[0.14em] uppercase text-muted mb-2">Best season tags (comma separated)</label>
+                <input type="text" wire:model="seasonTagsLine" placeholder="Jun–Sep, Dec–Feb" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
+            </div>
+            <div>
+                <p class="block text-xs tracking-[0.14em] uppercase text-muted mb-2">Tiers offered</p>
+                <div class="flex gap-5 pt-2">
+                    <label class="text-sm"><input type="checkbox" value="essential" wire:model="tiers" class="rounded text-forest"> Essential</label>
+                    <label class="text-sm"><input type="checkbox" value="premium" wire:model="tiers" class="rounded text-forest"> Premium</label>
+                </div>
+            </div>
             <div class="md:col-span-2">
                 <label class="block text-xs tracking-[0.14em] uppercase text-muted mb-2">Practical (HTML ok)</label>
                 <textarea rows="4" wire:model="practical" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest"></textarea>
@@ -73,6 +96,32 @@
         <div>
             @include('livewire.admin.partials.video-field', ['record' => $journey ?? null, 'uploader' => $videoUploader])
         </div>
+
+        <section class="space-y-4 border-t border-sand-deep/30 pt-8">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 class="font-display text-2xl text-forest">Route stops</h2>
+                    <p class="mt-1 text-sm text-muted">Ordered places on the route. Latitude and longitude place them on the route map.</p>
+                </div>
+                <button type="button" wire:click="addStop" class="text-sm text-forest hover:underline">Add stop</button>
+            </div>
+            @foreach($routeStops as $stopIndex => $stop)
+                <div class="grid gap-3 border border-sand-deep/30 p-4 md:grid-cols-[2rem_2fr_1fr_1fr_1fr_auto] md:items-center" wire:key="route-stop-{{ $stopIndex }}">
+                    <span class="font-display text-xl text-forest">{{ $stopIndex + 1 }}</span>
+                    <input type="text" wire:model="routeStops.{{ $stopIndex }}.name" placeholder="Place name" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
+                    <input type="number" min="0" wire:model="routeStops.{{ $stopIndex }}.nights" placeholder="Nights" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
+                    <input type="text" wire:model="routeStops.{{ $stopIndex }}.lat" placeholder="Latitude" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
+                    <input type="text" wire:model="routeStops.{{ $stopIndex }}.lng" placeholder="Longitude" class="w-full border-sand-deep/40 focus:border-forest focus:ring-forest">
+                    <div class="flex gap-3 text-sm">
+                        <button type="button" wire:click="moveStopUp({{ $stopIndex }})" class="text-muted hover:text-charcoal" @disabled($stopIndex === 0)>Up</button>
+                        <button type="button" wire:click="moveStopDown({{ $stopIndex }})" class="text-muted hover:text-charcoal" @disabled($stopIndex === count($routeStops) - 1)>Down</button>
+                        <button type="button" wire:click="removeStop({{ $stopIndex }})" class="text-red-600 hover:underline">Remove</button>
+                    </div>
+                    @error('routeStops.'.$stopIndex.'.lat') <p class="text-sm text-red-600 md:col-span-6">{{ $message }}</p> @enderror
+                    @error('routeStops.'.$stopIndex.'.lng') <p class="text-sm text-red-600 md:col-span-6">{{ $message }}</p> @enderror
+                </div>
+            @endforeach
+        </section>
 
         <section class="space-y-4 border-t border-sand-deep/30 pt-8">
             <div class="flex flex-wrap items-end justify-between gap-3">
@@ -188,7 +237,17 @@
             <div>
                 <p class="text-xs tracking-[0.14em] uppercase text-muted mb-2">Selected stays</p>
                 @foreach($stays as $stay)
-                    <label class="flex items-center gap-2 text-sm mb-1"><input type="checkbox" value="{{ $stay->id }}" wire:model="stayIds" class="rounded text-forest"> {{ $stay->name }}</label>
+                    <div class="flex flex-wrap items-center gap-2 mb-2" wire:key="stay-row-{{ $stay->id }}">
+                        <label class="flex items-center gap-2 text-sm min-w-[10rem]"><input type="checkbox" value="{{ $stay->id }}" wire:model.live="stayIds" class="rounded text-forest"> {{ $stay->name }}</label>
+                        @if(in_array((string) $stay->id, array_map('strval', $stayIds), true))
+                            <select wire:model="stayMeta.{{ $stay->id }}.tier" class="py-1 text-sm border-sand-deep/40 focus:border-forest focus:ring-forest">
+                                <option value="both">Both tiers</option>
+                                <option value="essential">Essential</option>
+                                <option value="premium">Premium</option>
+                            </select>
+                            <input type="number" min="0" wire:model="stayMeta.{{ $stay->id }}.nights" placeholder="Nights" class="w-24 py-1 text-sm border-sand-deep/40 focus:border-forest focus:ring-forest">
+                        @endif
+                    </div>
                 @endforeach
             </div>
         </div>

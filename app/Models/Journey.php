@@ -32,6 +32,11 @@ class Journey extends Model
         'included',
         'not_included',
         'best_time',
+        'pace',
+        'vehicle',
+        'tiers',
+        'route_stops',
+        'season_tags',
         'practical',
         'price_mode',
         'price_from',
@@ -55,6 +60,9 @@ class Journey extends Model
             'highlights' => 'array',
             'included' => 'array',
             'not_included' => 'array',
+            'tiers' => 'array',
+            'route_stops' => 'array',
+            'season_tags' => 'array',
             'is_signature' => 'boolean',
             'is_multi_country' => 'boolean',
             'is_featured' => 'boolean',
@@ -78,7 +86,79 @@ class Journey extends Model
 
     public function stays(): BelongsToMany
     {
-        return $this->belongsToMany(Stay::class);
+        return $this->belongsToMany(Stay::class)
+            ->withPivot(['tier', 'nights', 'sort_order'])
+            ->orderBy('journey_stay.sort_order');
+    }
+
+    /**
+     * Enabled tier keys, e.g. ['essential', 'premium'].
+     *
+     * @return list<string>
+     */
+    public function tierKeys(): array
+    {
+        $tiers = array_values(array_intersect(['essential', 'premium'], (array) ($this->tiers ?? [])));
+
+        return $tiers !== [] ? $tiers : ['essential', 'premium'];
+    }
+
+    public function tiersLabel(): string
+    {
+        return collect($this->tierKeys())->map(fn ($t) => ucfirst($t))->implode(' · ');
+    }
+
+    /**
+     * Route stops with a clean shape: name, nights, lat, lng.
+     *
+     * @return list<array{name: string, nights: int|null, lat: float|null, lng: float|null}>
+     */
+    public function routeStops(): array
+    {
+        return collect($this->route_stops ?? [])
+            ->filter(fn ($stop) => trim((string) ($stop['name'] ?? '')) !== '')
+            ->map(fn ($stop) => [
+                'name' => trim((string) $stop['name']),
+                'nights' => isset($stop['nights']) && $stop['nights'] !== '' ? (int) $stop['nights'] : null,
+                'lat' => isset($stop['lat']) && $stop['lat'] !== '' ? (float) $stop['lat'] : null,
+                'lng' => isset($stop['lng']) && $stop['lng'] !== '' ? (float) $stop['lng'] : null,
+            ])
+            ->values()
+            ->all();
+    }
+
+    public function hasRouteCoordinates(): bool
+    {
+        return collect($this->routeStops())->contains(fn ($s) => $s['lat'] !== null && $s['lng'] !== null);
+    }
+
+    /**
+     * "Entebbe → Bwindi → Queen Elizabeth → Entebbe"
+     */
+    public function routeLine(): string
+    {
+        $names = collect($this->routeStops())->pluck('name')->all();
+
+        if ($names === []) {
+            $names = $this->destinations->pluck('name')->all();
+        }
+
+        return implode(' → ', $names);
+    }
+
+    /**
+     * Stays visible for a tier ("both" appears in every tier).
+     */
+    public function staysForTier(string $tier)
+    {
+        return $this->stays->filter(fn ($stay) => in_array($stay->pivot->tier ?? 'both', [$tier, 'both'], true))->values();
+    }
+
+    public function seasonLabel(): ?string
+    {
+        $tags = array_filter((array) ($this->season_tags ?? []));
+
+        return $tags !== [] ? implode(' · ', $tags) : null;
     }
 
     public function reviews(): HasMany

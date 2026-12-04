@@ -5,76 +5,101 @@
 
 @section('content')
 @php
-    $signatureJourneys = $type === ''
-        ? $journeys->where('is_signature', true)->take(6)
-        : collect();
+    $filterUrl = function (string $key, ?string $value) use ($type) {
+        $query = request()->except(['page', $key]);
+        if ($value !== null && $value !== '') {
+            $query[$key] = $value;
+        }
+
+        return route('journeys.index', $query);
+    };
+
+    $filterDefs = [
+        'country' => [
+            'label' => 'Country',
+            'options' => $countries->mapWithKeys(fn ($c) => [$c->slug => $c->name])->all(),
+        ],
+        'duration' => [
+            'label' => 'Duration',
+            'options' => collect($durationBuckets)->map(fn ($b) => $b['label'])->all(),
+        ],
+        'experience' => [
+            'label' => 'Experience',
+            'options' => $experiences->mapWithKeys(fn ($e) => [$e->slug => $e->name])->all(),
+        ],
+        'season' => [
+            'label' => 'Best season',
+            'options' => $seasons->mapWithKeys(fn ($s) => [$s => $s])->all(),
+        ],
+        'pace' => [
+            'label' => 'Pace',
+            'options' => $paces->mapWithKeys(fn ($p) => [$p => $p])->all(),
+        ],
+    ];
+    $count = $journeys->count();
 @endphp
 
-<section class="journeys-index-hero surface surface--beige pt-16 pb-10 lg:pt-24 lg:pb-14">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 reveal">
-        <p class="section-eyebrow">Journeys</p>
-        <h1 class="font-display text-5xl md:text-6xl lg:text-7xl text-charcoal leading-[0.95]">{{ $heading }}</h1>
-        <p class="mt-5 max-w-2xl text-muted leading-relaxed text-lg">
-            Private itineraries you can reshape. Open a journey for the full day-by-day — then we tailor nights, permits, and pace into a private proposal.
-        </p>
-
-        <div class="journeys-filters mt-10">
-            <a href="{{ route('journeys.index') }}" class="journeys-filters__link {{ $type === '' ? 'is-active' : '' }}">All</a>
-            <a href="{{ route('journeys.index', ['type' => 'signature']) }}" class="journeys-filters__link {{ $type === 'signature' ? 'is-active' : '' }}">Signature</a>
-            <a href="{{ route('journeys.index', ['type' => 'multi']) }}" class="journeys-filters__link {{ $type === 'multi' ? 'is-active' : '' }}">Multi-country</a>
-            @foreach($countries as $country)
-                <a href="{{ route('journeys.country', $country) }}" class="journeys-filters__link">{{ $country->name }}</a>
-            @endforeach
-            <a href="{{ route('journeys.finder') }}" class="journeys-filters__link journeys-filters__link--accent">Journey Finder</a>
-        </div>
+<section class="pp-listhead">
+    <div class="pp-wrap">
+        <p class="pp-eyebrow">Journeys</p>
+        <h1 class="pp-title">{{ $heading }}</h1>
+        <p class="pp-lead">Starting points, not fixed departures. Open one for the full day by day, or ask us to rewrite it around you.</p>
     </div>
 </section>
 
-@if($signatureJourneys->isNotEmpty())
-<section class="signature-rail surface surface--beige relative pt-12 pb-8 lg:pt-16 overflow-hidden">
-    <div
-        class="signature-rail__layout mx-auto max-w-7xl"
-        data-card-scroller
-    >
-        <div class="signature-rail__intro reveal px-5 lg:px-8">
-            <p class="section-eyebrow">Signature</p>
-            <h2 class="font-display text-3xl md:text-4xl text-charcoal">Begin with a signature outline</h2>
-            <p class="mt-3 text-muted max-w-md leading-relaxed">Cinematic starting points — not fixed products. Each one is reshaped around you.</p>
-        </div>
-        <div
-            class="signature-rail__scroller"
-            data-card-scroller-viewport
-            tabindex="0"
-            aria-label="Signature journeys"
-        >
-            <div class="signature-rail__track" data-card-scroller-track>
-                @foreach($signatureJourneys as $journey)
-                    <x-journey-card :journey="$journey" variant="signature" />
-                @endforeach
+<div x-data="{ view: 'list', open: null }" @keydown.escape.window="open = null" @click.outside="open = null">
+    <div class="pp-listhead" style="padding-block:0 0">
+        <div class="pp-wrap">
+            <div class="pp-filters">
+                <div class="pp-filters__group">
+                    @foreach($filterDefs as $key => $def)
+                        @php $current = $filters[$key] ?? ''; @endphp
+                        <div class="pp-filter">
+                            <button
+                                type="button"
+                                class="pp-filter__btn {{ $current !== '' ? 'is-set' : '' }}"
+                                @click.stop="open = open === '{{ $key }}' ? null : '{{ $key }}'"
+                                :aria-expanded="(open === '{{ $key }}').toString()"
+                            >
+                                {{ $current !== '' ? ($def['options'][$current] ?? $def['label']) : $def['label'] }}
+                            </button>
+                            <div class="pp-filter__menu" x-show="open === '{{ $key }}'" x-cloak>
+                                <a href="{{ $filterUrl($key, null) }}" class="{{ $current === '' ? 'is-active' : '' }}">Any</a>
+                                @foreach($def['options'] as $value => $label)
+                                    <a href="{{ $filterUrl($key, (string) $value) }}" class="{{ $current === (string) $value ? 'is-active' : '' }}">{{ $label }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                    @if(array_filter($filters) !== [] || $type !== '')
+                        <a href="{{ route('journeys.index') }}" class="pp-filter__btn">Clear</a>
+                    @endif
+                </div>
+                <div class="pp-filters__aside">
+                    <button type="button" class="pp-toggle" :class="{ 'is-active': view === 'list' }" @click="view = 'list'">List</button>
+                    <button type="button" class="pp-toggle" :class="{ 'is-active': view === 'map' }" @click="view = 'map'; $nextTick(() => window.dispatchEvent(new CustomEvent('pp-map-show')))">Map</button>
+                    <span>{{ $count }} {{ $count === 1 ? 'journey' : 'journeys' }}</span>
+                </div>
             </div>
         </div>
     </div>
-</section>
-@endif
 
-<section class="journeys-index-grid surface surface--beige pb-24 pt-12 lg:pt-16">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8">
-        @if($signatureJourneys->isNotEmpty())
-            <div class="reveal mb-8 flex flex-wrap items-end justify-between gap-4">
-                <h2 class="font-display text-3xl text-charcoal">All sample journeys</h2>
-                <p class="text-sm text-muted">{{ $journeys->count() }} itinerar{{ $journeys->count() === 1 ? 'y' : 'ies' }}</p>
-            </div>
-        @endif
-
-        <div class="journeys-grid reveal-stagger">
+    <section class="pp-jlist" x-show="view === 'list'">
+        <div class="pp-wrap reveal-stagger">
             @forelse($journeys as $journey)
-                <x-journey-card :journey="$journey" />
+                <x-journey-card :journey="$journey" variant="row" />
             @empty
-                <p class="text-muted col-span-full">Journeys are being prepared. <a href="{{ route('plan') }}" class="text-forest underline">Plan a journey</a> with us.</p>
+                <p class="pp-empty">No journeys match these filters. <a href="{{ route('journeys.index') }}" class="pp-link pp-link--small">Clear filters</a> or <a href="{{ route('plan') }}" class="pp-link pp-link--small">plan a journey</a> with us.</p>
             @endforelse
         </div>
-    </div>
-</section>
+    </section>
+
+    <section class="pp-jlist" x-show="view === 'map'" x-cloak>
+        <div class="pp-wrap">
+            <div class="pp-journeys-map" data-journeys-map data-journeys="{{ json_encode($mapStops) }}"></div>
+        </div>
+    </section>
+</div>
 
 <x-page-cta heading="Tell us what you are dreaming about" text="We will design the journey around you." />
 @endsection

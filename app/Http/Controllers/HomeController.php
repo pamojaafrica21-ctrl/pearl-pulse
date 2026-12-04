@@ -33,7 +33,7 @@ class HomeController extends Controller
 
         $destinationPanels = $orderedCountries
             ->map(function (Country $country) {
-                $items = $country->destinations->take(3)->map(fn ($destination) => [
+                $items = $country->destinations->take(4)->map(fn ($destination) => [
                     'href' => route('destinations.show', [$country, $destination]),
                     'image' => $destination->coverUrl() ?: $country->coverUrl(),
                     'thumb' => $destination->coverThumbUrl()
@@ -53,6 +53,7 @@ class HomeController extends Controller
                 return [
                     'key' => $country->slug,
                     'label' => $country->name,
+                    'image' => $country->coverUrl() ?: $items->first()['image'],
                     'href' => route('destinations.country', $country),
                     'explore' => 'Explore '.$country->name,
                     'items' => $items,
@@ -73,6 +74,7 @@ class HomeController extends Controller
             $destinationPanels->push([
                 'key' => 'multi',
                 'label' => 'Around East Africa',
+                'image' => $multiJourneys->first()?->coverUrl(),
                 'href' => route('journeys.index', ['type' => 'multi']),
                 'explore' => 'Explore multi-country',
                 'items' => $multiJourneys->map(fn (Journey $journey) => [
@@ -90,13 +92,13 @@ class HomeController extends Controller
         $journeys = Journey::query()
             ->published()
             ->signature()
-            ->with('countries')
+            ->with(['countries', 'destinations'])
             ->orderBy('sort_order')
             ->take(6)
             ->get();
 
         if ($journeys->isEmpty()) {
-            $journeys = Journey::query()->published()->with('countries')->orderBy('sort_order')->take(6)->get();
+            $journeys = Journey::query()->published()->with(['countries', 'destinations'])->orderBy('sort_order')->take(6)->get();
         }
 
         $reasonImage = $settings->get('home_reason_image')
@@ -140,18 +142,19 @@ class HomeController extends Controller
         $trustItems = $settings->listItems('home_trust_items', 6);
         if ($trustItems === []) {
             $trustItems = [
-                ['title' => 'Gorilla permits secured'],
-                ['title' => 'Private vehicles only'],
-                ['title' => 'Local expert guides'],
-                ['title' => 'Uganda-based'],
+                ['title' => 'Gorilla trekking'],
+                ['title' => 'The Great Migration'],
+                ['title' => 'Iconic experiences across Kenya, Tanzania & Uganda'],
             ];
         }
 
         return view('public.home', [
             'heroSlides' => $settings->heroSlides(),
+            'heroEyebrow' => $settings->get('home_hero_eyebrow', 'Uganda-based specialists'),
+            'whyTileImages' => $orderedCountries->map(fn (Country $c) => $c->coverThumbUrl() ?: $c->coverUrl())->filter()->values(),
             'trustItems' => $trustItems,
             'homeIntroEyebrow' => $settings->get('home_intro_eyebrow', 'Africa, deeply personal'),
-            'homeIntroHeading' => $settings->get('home_intro_heading', 'Local African specialists who design private journeys'),
+            'homeIntroHeading' => $settings->get('home_intro_heading', 'Local specialists who design journeys around you, not a catalogue.'),
             'homeIntroBody' => $settings->get('home_intro_body', "Pearl Pulse is a Uganda-based safari company. We design private journeys across Uganda, Rwanda, Kenya, and Tanzania — shaped around how you want to experience Africa, not a fixed catalogue."),
             'homeIntroImage' => $introImageUrl,
             'homePillars' => $settings->listItems('home_pillars', 6),

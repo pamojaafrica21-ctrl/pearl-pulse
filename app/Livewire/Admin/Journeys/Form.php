@@ -39,6 +39,21 @@ class Form extends Component
 
     public string $practical = '';
 
+    public string $pace = 'Unhurried';
+
+    public string $vehicle = 'Private vehicle';
+
+    /** @var list<string> */
+    public array $tiers = ['essential', 'premium'];
+
+    public string $seasonTagsLine = '';
+
+    /** @var list<array{name: string, nights: mixed, lat: mixed, lng: mixed}> */
+    public array $routeStops = [];
+
+    /** @var array<int|string, array{tier: string, nights: mixed, sort_order: mixed}> */
+    public array $stayMeta = [];
+
     public string $price_mode = 'from';
 
     public string $price_from = '';
@@ -91,6 +106,23 @@ class Form extends Component
             $this->duration_label = (string) $journey->duration_label;
             $this->best_time = (string) $journey->best_time;
             $this->practical = (string) $journey->practical;
+            $this->pace = (string) ($journey->pace ?? 'Unhurried');
+            $this->vehicle = (string) ($journey->vehicle ?? 'Private vehicle');
+            $this->tiers = $journey->tierKeys();
+            $this->seasonTagsLine = implode(', ', array_filter((array) $journey->season_tags));
+            $this->routeStops = collect($journey->route_stops ?? [])->map(fn ($s) => [
+                'name' => (string) ($s['name'] ?? ''),
+                'nights' => $s['nights'] ?? '',
+                'lat' => $s['lat'] ?? '',
+                'lng' => $s['lng'] ?? '',
+            ])->values()->all();
+            foreach ($journey->stays as $stay) {
+                $this->stayMeta[$stay->id] = [
+                    'tier' => (string) ($stay->pivot->tier ?? 'both'),
+                    'nights' => $stay->pivot->nights ?? '',
+                    'sort_order' => (int) ($stay->pivot->sort_order ?? 0),
+                ];
+            }
             $this->price_mode = $journey->price_mode;
             $this->price_from = (string) $journey->price_from;
             $this->map_embed_url = (string) $journey->map_embed_url;
@@ -124,6 +156,35 @@ class Form extends Component
         if (! $this->journey) {
             $this->slug = Str::slug($value);
         }
+    }
+
+    public function addStop(): void
+    {
+        $this->routeStops[] = ['name' => '', 'nights' => '', 'lat' => '', 'lng' => ''];
+    }
+
+    public function removeStop(int $index): void
+    {
+        unset($this->routeStops[$index]);
+        $this->routeStops = array_values($this->routeStops);
+    }
+
+    public function moveStopUp(int $index): void
+    {
+        if ($index < 1 || ! isset($this->routeStops[$index])) {
+            return;
+        }
+
+        [$this->routeStops[$index - 1], $this->routeStops[$index]] = [$this->routeStops[$index], $this->routeStops[$index - 1]];
+    }
+
+    public function moveStopDown(int $index): void
+    {
+        if (! isset($this->routeStops[$index + 1])) {
+            return;
+        }
+
+        [$this->routeStops[$index + 1], $this->routeStops[$index]] = [$this->routeStops[$index], $this->routeStops[$index + 1]];
     }
 
     public function addDay(): void
@@ -180,6 +241,17 @@ class Form extends Component
             'price_mode' => ['required', Rule::in(['from', 'tailored', 'proposal'])],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'cover' => ['nullable', 'image', 'max:5120'],
+            'pace' => ['nullable', 'string', 'max:60'],
+            'vehicle' => ['nullable', 'string', 'max:120'],
+            'tiers' => ['array'],
+            'tiers.*' => [Rule::in(['essential', 'premium'])],
+            'routeStops' => ['array'],
+            'routeStops.*.name' => ['nullable', 'string', 'max:120'],
+            'routeStops.*.nights' => ['nullable', 'integer', 'min:0', 'max:60'],
+            'routeStops.*.lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'routeStops.*.lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'stayMeta.*.tier' => ['nullable', Rule::in(['essential', 'premium', 'both'])],
+            'stayMeta.*.nights' => ['nullable', 'integer', 'min:0', 'max:60'],
             'itineraryDays' => ['array'],
             'itineraryDays.*.title' => ['nullable', 'string', 'max:180'],
             'itineraryDays.*.description' => ['nullable', 'string', 'max:5000'],
@@ -202,6 +274,11 @@ class Form extends Component
             'duration_label' => $this->duration_label ?: ($this->days ? $this->days.' days' : null),
             'best_time' => $this->best_time ?: null,
             'practical' => $this->practical ?: null,
+            'pace' => $this->pace ?: null,
+            'vehicle' => $this->vehicle ?: null,
+            'tiers' => array_values(array_intersect(['essential', 'premium'], $this->tiers)) ?: ['essential', 'premium'],
+            'season_tags' => array_values(array_filter(array_map('trim', explode(',', $this->seasonTagsLine)))),
+            'route_stops' => $this->serializeRouteStops(),
             'price_mode' => $this->price_mode,
             'price_from' => $this->price_from ?: null,
             'map_embed_url' => $this->map_embed_url ?: null,
@@ -224,7 +301,16 @@ class Form extends Component
         $this->journey->countries()->sync($this->countryIds);
         $this->journey->destinations()->sync($this->destinationIds);
         $this->journey->experiences()->sync($this->experienceIds);
-        $this->journey->stays()->sync($this->stayIds);
+        $staySync = [];
+        foreach (array_values($this->stayIds) as $order => $stayId) {
+            $meta = $this->stayMeta[$stayId] ?? [];
+            $staySync[(int) $stayId] = [
+                'tier' => in_array($meta['tier'] ?? 'both', ['essential', 'premium', 'both'], true) ? $meta['tier'] : 'both',
+                'nights' => isset($meta['nights']) && $meta['nights'] !== '' ? (int) $meta['nights'] : null,
+                'sort_order' => $order,
+            ];
+        }
+        $this->journey->stays()->sync($staySync);
 
         if ($this->cover) {
             $uploader->delete($this->journey->cover_path);
@@ -250,6 +336,23 @@ class Form extends Component
             'experiences' => Experience::query()->orderBy('name')->get(),
             'stays' => Stay::query()->orderBy('name')->get(),
         ])->layout('layouts.admin', ['heading' => $this->journey?->exists ? 'Edit journey' : 'New journey']);
+    }
+
+    /**
+     * @return list<array{name: string, nights: int|null, lat: float|null, lng: float|null}>
+     */
+    protected function serializeRouteStops(): array
+    {
+        return collect($this->routeStops)
+            ->filter(fn ($stop) => trim((string) ($stop['name'] ?? '')) !== '')
+            ->map(fn ($stop) => [
+                'name' => trim((string) $stop['name']),
+                'nights' => ($stop['nights'] ?? '') !== '' ? (int) $stop['nights'] : null,
+                'lat' => ($stop['lat'] ?? '') !== '' ? (float) $stop['lat'] : null,
+                'lng' => ($stop['lng'] ?? '') !== '' ? (float) $stop['lng'] : null,
+            ])
+            ->values()
+            ->all();
     }
 
     protected function blankDay(int $number): array
