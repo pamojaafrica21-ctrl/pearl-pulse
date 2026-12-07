@@ -128,8 +128,30 @@
                     @endif
                 </div>
             @endforeach
-            @if($slideCount === 0)
-                <h1 class="pp-hero__title">Private journeys into Africa's wild heart</h1>
+
+            <div class="home-hero__actions fade-up" style="animation-delay: 0.18s">
+                <a href="{{ route('journeys.finder') }}" class="btn-outline home-hero__btn home-hero__btn--ghost">Find your journey</a>
+            </div>
+
+            @if($slideCount > 1)
+                <div class="home-hero__meta fade-up" style="animation-delay: 0.28s">
+                    <div class="home-hero__now">
+                        <p class="home-hero__now-label" x-text="labels[index]"></p>
+                        <div class="hero-progress mt-2.5" style="--hero-duration: {{ $heroDuration }}ms">
+                            <span :key="index"></span>
+                        </div>
+                    </div>
+                    <div class="home-hero__nav">
+                        <button type="button" @click="prev()" class="home-hero__nav-btn" aria-label="Previous slide">‹</button>
+                        <button type="button" @click="next()" class="home-hero__nav-btn" aria-label="Next slide">›</button>
+                    </div>
+                </div>
+            @elseif($slideCount === 1)
+                <div class="home-hero__meta fade-up" style="animation-delay: 0.28s">
+                    <div class="home-hero__now">
+                        <p class="home-hero__now-label">{{ $heroSlides[0]['label'] ?: 'Pearl Pulse Safaris' }}</p>
+                    </div>
+                </div>
             @endif
         </div>
         <div class="pp-hero__actions">

@@ -20,12 +20,12 @@
                     <img
                         src="{{ $member->coverUrl() }}"
                         alt="{{ $member->name }}"
-                        class="aspect-[4/5] w-full object-cover"
+                        class="aspect-square w-[180px] object-cover rounded-full"
                         loading="lazy"
                         decoding="async"
                     >
                 @else
-                    <div class="aspect-[4/5] w-full bg-forest/10"></div>
+                    <div class="aspect-square w-[180px] bg-forest/10 rounded-full" style="aspect-ratio: 1/1"></div>
                 @endif
                 <h2 class="font-display text-3xl text-charcoal mt-5">{{ $member->name }}</h2>
                 @if($member->role)

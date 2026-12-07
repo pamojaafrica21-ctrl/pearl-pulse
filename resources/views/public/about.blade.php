@@ -57,7 +57,7 @@
             @foreach($team as $member)
                 <div>
                     @if($member->coverUrl())
-                        <img src="{{ $member->coverUrl() }}" alt="{{ $member->name }}" class="aspect-[4/5] w-full object-cover" loading="lazy">
+                        <img src="{{ $member->coverUrl() }}" alt="{{ $member->name }}" class="aspect-square w-[200px] object-cover rounded-full" loading="lazy">
                     @endif
                     <h3 class="font-display text-2xl text-charcoal mt-4">{{ $member->name }}</h3>
                     <p class="text-sm text-muted">{{ $member->role }}</p>
