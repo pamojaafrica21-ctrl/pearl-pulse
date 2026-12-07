@@ -129,10 +129,6 @@
                 </div>
             @endforeach
 
-            <div class="home-hero__actions fade-up" style="animation-delay: 0.18s">
-                <a href="{{ route('journeys.finder') }}" class="btn-outline home-hero__btn home-hero__btn--ghost">Find your journey</a>
-            </div>
-
             @if($slideCount > 1)
                 <div class="home-hero__meta fade-up" style="animation-delay: 0.28s">
                     <div class="home-hero__now">
@@ -155,8 +151,7 @@
             @endif
         </div>
         <div class="pp-hero__actions">
-            <a href="{{ route('plan') }}" class="pp-btn pp-btn--light">Plan your journey</a>
-            <a href="{{ route('journeys.finder') }}" class="pp-btn pp-btn--light pp-btn--ghost">Find your journey</a>
+            <a href="{{ route('journeys.finder') }}" class="pp-btn pp-btn--light">Find your journey</a>
         </div>
         @if($slideCount > 1)
             <div class="pp-hero__dots" role="tablist" aria-label="Hero slides">
@@ -202,7 +197,6 @@
 <section class="pp-section pp-experiences">
     <div class="pp-wrap reveal">
         <div class="pp-center">
-            <p class="pp-eyebrow">{{ $experiencesEyebrow }}</p>
             <h2 class="pp-title">{{ $experiencesHeading }}</h2>
         </div>
     </div>
@@ -224,7 +218,7 @@
                                     <p>{{ $experience->teaser }}</p>
                                 @endif
                             </div>
-                            <span class="pp-link pp-link--small">Explore</span>
+                            <span class="pp-btn pp-btn--light pp-btn--small">Explore</span>
                         </div>
                     </a>
                 @endforeach
@@ -243,30 +237,36 @@
 {{-- 4. Destinations --}}
 @if($bandPanels->isNotEmpty())
 <section class="pp-destinations" x-data="{ active: '{{ $bandPanels->first()['key'] }}' }" aria-labelledby="home-destinations-heading">
-    <h2 id="home-destinations-heading" class="sr-only">{{ $destinationsHeading }}</h2>
-    <div class="pp-destinations__row">
-        @foreach($bandPanels as $panel)
-            <div
-                class="pp-dest pp-dest--{{ $loop->iteration }}"
-                :class="{ 'is-active': active === '{{ $panel['key'] }}' }"
-                tabindex="0"
-                @mouseenter="active = '{{ $panel['key'] }}'"
-                @focus="active = '{{ $panel['key'] }}'"
-                @click="active = '{{ $panel['key'] }}'"
-            >
-                @if(!empty($panel['image']))
-                    <img src="{{ $panel['image'] }}" alt="" loading="lazy" decoding="async">
-                @endif
-                <div class="pp-dest__shade" aria-hidden="true"></div>
-                <div class="pp-dest__copy">
-                    <h3 class="pp-dest__name">{{ $panel['label'] }}</h3>
-                    <div class="pp-dest__more">
-                        <p class="pp-dest__places">{{ $panel['items']->pluck('title')->join(' · ') }}</p>
-                        <a href="{{ $panel['href'] }}" class="pp-link pp-link--light pp-link--small">{{ $panel['explore'] }}</a>
+    <div class="pp-wrap pp-destinations__intro reveal">
+        <div class="pp-center">
+            <h2 id="home-destinations-heading" class="pp-title">{{ $destinationsHeading }}</h2>
+        </div>
+    </div>
+    <div class="pp-wrap pp-destinations__frame">
+        <div class="pp-destinations__row">
+            @foreach($bandPanels as $panel)
+                <div
+                    class="pp-dest pp-dest--{{ $loop->iteration }}"
+                    :class="{ 'is-active': active === '{{ $panel['key'] }}' }"
+                    tabindex="0"
+                    @mouseenter="active = '{{ $panel['key'] }}'"
+                    @focus="active = '{{ $panel['key'] }}'"
+                    @click="active = '{{ $panel['key'] }}'"
+                >
+                    @if(!empty($panel['image']))
+                        <img src="{{ $panel['image'] }}" alt="" loading="lazy" decoding="async">
+                    @endif
+                    <div class="pp-dest__shade" aria-hidden="true"></div>
+                    <div class="pp-dest__copy">
+                        <h3 class="pp-dest__name">{{ $panel['label'] }}</h3>
+                        <div class="pp-dest__more">
+                            <p class="pp-dest__places">{{ $panel['items']->pluck('title')->join(' · ') }}</p>
+                            <a href="{{ $panel['href'] }}" class="pp-btn pp-btn--light pp-btn--small">{{ $panel['explore'] }}</a>
+                        </div>
                     </div>
                 </div>
-            </div>
-        @endforeach
+            @endforeach
+        </div>
     </div>
 </section>
 @endif
@@ -288,15 +288,22 @@
                             @mouseenter="active = {{ $i }}"
                             @focus="active = {{ $i }}"
                         >
-                            <span class="pp-row__name">{{ $journey->name }}</span>
-                            <span class="pp-row__meta">{{ $journey->days ? $journey->days.' days' : $journey->duration_label }}</span>
+                            <span class="pp-row__media">
+                                @if($journey->coverUrl())
+                                    <img src="{{ $journey->coverThumbUrl() ?: $journey->coverUrl() }}" alt="" loading="lazy" decoding="async">
+                                @endif
+                            </span>
+                            <span class="pp-row__content">
+                                <span class="pp-row__name">{{ $journey->name }}</span>
+                                <span class="pp-row__meta">{{ $journey->days ? $journey->days.' days' : $journey->duration_label }}</span>
+                            </span>
                         </a>
                     </li>
                 @endforeach
             </ul>
             <a href="{{ route('journeys.index') }}" class="pp-btn pp-btn--dark">All journeys</a>
         </div>
-        <div class="pp-itineraries__media reveal">
+        <div class="pp-itineraries__media reveal" aria-hidden="true">
             @foreach($journeys as $i => $journey)
                 <figure class="pp-itineraries__frame" x-show="active === {{ $i }}" @if($i !== 0) x-cloak @endif x-transition.opacity.duration.400ms>
                     @if($journey->coverUrl())
@@ -310,53 +317,43 @@
 </section>
 @endif
 
-{{-- 6. Journey Finder teaser --}}
-<section class="pp-finder">
-    <div class="pp-wrap pp-finder__grid reveal">
-        <div>
-            <p class="pp-eyebrow pp-eyebrow--light">Journey Finder</p>
-            <h2 class="pp-title pp-title--light">Four questions.<br>One journey.</h2>
-            <a href="{{ route('journeys.finder') }}" class="pp-btn pp-btn--light">Begin</a>
-        </div>
-        <div class="pp-finder__card">
-            <p class="pp-eyebrow pp-eyebrow--light">Question 1 of 4</p>
-            <h3>Who is travelling?</h3>
-            <div class="pp-finder__options">
-                <a href="{{ route('journeys.finder', ['travellers' => 2]) }}">Couple</a>
-                <a href="{{ route('journeys.finder', ['travellers' => 4]) }}">Family</a>
-                <a href="{{ route('journeys.finder', ['travellers' => 4]) }}">Friends</a>
-                <a href="{{ route('journeys.finder', ['travellers' => 1]) }}">Solo</a>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- 7. Why Pearl Pulse --}}
+{{-- 6. Why Pearl Pulse --}}
 <section class="pp-section pp-why">
     <div class="pp-wrap reveal">
-        <p class="pp-eyebrow">Why Pearl Pulse</p>
-        <h2 class="pp-title">What sets a private journey apart</h2>
+        <div class="pp-center">
+            <h2 class="pp-title">What sets a private journey apart</h2>
+        </div>
     </div>
     @php
         $tileImages = collect([$whyImage])->merge($whyTileImages ?? [])->filter()->values();
     @endphp
-    <div class="pp-wrap pp-why__mosaic reveal-stagger">
-        @foreach(array_slice($pillars, 0, 5) as $index => $pillar)
-            @php $tileImage = $tileImages[$index % max($tileImages->count(), 1)] ?? null; @endphp
-            <article class="pp-tile {{ $index === 0 ? 'pp-tile--lead' : '' }} pp-tile--tone-{{ ($index % 4) + 1 }}">
-                <div class="pp-tile__media">
-                    @if($tileImage)
-                        <img src="{{ $tileImage }}" alt="" loading="lazy" decoding="async">
-                    @endif
-                </div>
-                <div class="pp-tile__body">
-                    <h3>{{ $pillar['title'] }}</h3>
-                    @if(!empty($pillar['text']))
-                        <p>{{ $pillar['text'] }}</p>
-                    @endif
-                </div>
-            </article>
-        @endforeach
+    <div class="pp-why__wrap" data-card-scroller-wrap>
+        <div class="pp-scroller" data-card-scroller data-manual aria-label="Why Pearl Pulse">
+            <div class="pp-scroller__track" data-card-scroller-track>
+                @foreach(array_slice($pillars, 0, 5) as $index => $pillar)
+                    @php $tileImage = $tileImages[$index % max($tileImages->count(), 1)] ?? null; @endphp
+                    <article class="pp-tile pp-tile--tone-{{ ($index % 4) + 1 }}" data-card-scroller-item>
+                        <div class="pp-tile__media">
+                            @if($tileImage)
+                                <img src="{{ $tileImage }}" alt="" loading="lazy" decoding="async">
+                            @endif
+                        </div>
+                        <div class="pp-tile__body">
+                            <h3>{{ $pillar['title'] }}</h3>
+                            @if(!empty($pillar['text']))
+                                <p>{{ $pillar['text'] }}</p>
+                            @endif
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+        <div class="pp-wrap">
+            <div class="pp-arrows">
+                <button type="button" class="pp-arrow" data-card-scroller-prev aria-label="Previous reasons">&larr;</button>
+                <button type="button" class="pp-arrow" data-card-scroller-next aria-label="Next reasons">&rarr;</button>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -366,7 +363,6 @@
     <div class="pp-wrap">
         <div class="pp-head reveal">
             <div>
-                <p class="pp-eyebrow">Guest voices</p>
                 <h2 class="pp-title pp-title--small">What travellers say</h2>
             </div>
             <a href="{{ route('reviews.index') }}" class="pp-link pp-link--small">Read all guest reviews</a>
@@ -432,7 +428,6 @@
     <div class="pp-wrap">
         <div class="pp-head reveal">
             <div>
-                <p class="pp-eyebrow pp-eyebrow--light">{{ $specialistsEyebrow }}</p>
                 <h2 class="pp-title pp-title--light pp-title--small">{{ $specialistsHeading }}</h2>
                 @if($specialistsIntro)
                     <p class="pp-lead pp-lead--light">{{ $specialistsIntro }}</p>
@@ -449,14 +444,11 @@
                         @endif
                     </div>
                     <div class="pp-card__body">
-                        @if($specialist->subtitle)
-                            <p class="pp-eyebrow pp-eyebrow--light">{{ $specialist->subtitle }}</p>
-                        @endif
-                        <h3>{{ $specialist->name }}</h3>
+                        <h3>{{ $specialist->subtitle ?: $specialist->name }}</h3>
                         @if($specialist->teaser)
                             <p>{{ $specialist->teaser }}</p>
                         @endif
-                        <span class="pp-link pp-link--light pp-link--small">Explore this journey</span>
+                        <span class="pp-btn pp-btn--light pp-btn--small">Explore this journey</span>
                     </div>
                 </a>
             @endforeach
@@ -471,7 +463,6 @@
     <div class="pp-wrap">
         <div class="pp-head reveal">
             <div>
-                <p class="pp-eyebrow">Our people</p>
                 <h2 class="pp-title pp-title--small">Meet the people who will look after you</h2>
             </div>
             <a href="{{ route('our-people') }}" class="pp-link pp-link--small">Meet our team</a>
@@ -509,7 +500,6 @@
     @endif
     <div class="pp-band__veil" aria-hidden="true"></div>
     <div class="pp-band__copy reveal">
-        <p class="pp-eyebrow pp-eyebrow--light">Conservation</p>
         <h2 class="pp-title pp-title--light">Travel with a reason</h2>
         <p class="pp-lead pp-lead--light">Permits fund protection. Local guides and camps create employment. Low-impact routing keeps wild places wild. Every journey can leave more than footprints.</p>
         <a href="{{ route('travel-with-a-reason') }}" class="pp-btn pp-btn--light">See how we give back</a>
@@ -521,10 +511,9 @@
     <div class="pp-wrap">
         <div class="pp-head reveal">
             <div>
-                <p class="pp-eyebrow">True Pulse</p>
                 <h2 class="pp-title pp-title--small">Live from the field</h2>
             </div>
-            <a href="{{ route('true-pulse') }}" class="pp-link pp-link--small">Explore True Pulse</a>
+            <a href="{{ route('true-pulse') }}" class="pp-btn pp-btn--dark pp-btn--small">Explore True Pulse</a>
         </div>
         <div class="reveal">
             <livewire:true-pulse-viewer :limit="5" :compact="true" />
@@ -536,28 +525,29 @@
 @if($stayCountries->isNotEmpty())
 <section class="pp-section pp-stays">
     <div class="pp-wrap">
-        <div class="pp-head reveal">
-            <div>
-                <p class="pp-eyebrow">Selected stays</p>
+        <div class="pp-stays__intro reveal">
+            <div class="pp-center">
                 <h2 class="pp-title pp-title--small">Places we have selected</h2>
                 <p class="pp-lead">Lodges and camps chosen by country for location, character, and how they sit in the day. We do not own these stays.</p>
+                <a href="{{ route('stays.index') }}" class="pp-btn pp-btn--dark pp-btn--small">All preferred lodges</a>
             </div>
-            <a href="{{ route('stays.index') }}" class="pp-link pp-link--small">All preferred lodges</a>
         </div>
         <div class="pp-stays__grid reveal-stagger">
             @foreach($stayCountries as $item)
-                <a href="{{ $item['href'] }}" class="pp-card">
-                    <div class="pp-card__media">
+                <a href="{{ $item['href'] }}" class="pp-stay-card">
+                    <div class="pp-stay-card__media">
                         @if($item['image'])
                             <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" loading="lazy" decoding="async">
                         @endif
                     </div>
-                    <div class="pp-card__body">
+                    <div class="pp-stay-card__shade" aria-hidden="true"></div>
+                    <div class="pp-stay-card__body">
+                        <p class="pp-stay-card__label">Preferred lodges</p>
                         <h3>{{ $item['name'] }}</h3>
                         @if(!empty($item['teaser']))
-                            <p class="line-clamp-2">{{ $item['teaser'] }}</p>
+                            <p>{{ $item['teaser'] }}</p>
                         @endif
-                        <span class="pp-link pp-link--small">Explore</span>
+                        <span class="pp-btn pp-btn--light pp-btn--small">Explore</span>
                     </div>
                 </a>
             @endforeach
@@ -571,7 +561,6 @@
 <section class="pp-section pp-faqs">
     <div class="pp-wrap pp-wrap--narrow">
         <div class="pp-center reveal">
-            <p class="pp-eyebrow">Quick FAQs</p>
             <h2 class="pp-title pp-title--small">Questions guests ask first</h2>
         </div>
         <div class="pp-faq" x-data="{ open: 0 }">

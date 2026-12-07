@@ -19,8 +19,8 @@ export default {
                     light: '#335525',
                 },
                 earth: {
-                    DEFAULT: '#5c4533',
-                    light: '#72604a',
+                    DEFAULT: '#9d6142',
+                    light: '#b37452',
                 },
                 sand: {
                     DEFAULT: '#ebe4d4',
@@ -32,7 +32,7 @@ export default {
                 surface: '#f4f0ed',
                 charcoal: '#1c1b1f',
                 gold: '#a8926a',
-                muted: '#6b6560',
+                muted: '#55504c',
             },
             fontFamily: {
                 sans: ['Outfit', ...defaultTheme.fontFamily.sans],

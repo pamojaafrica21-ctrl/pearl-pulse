@@ -11,13 +11,13 @@
     --color-sand-deep: #d5c3a3;  /* warm sand mid */
     --color-brown: #c3aa84;      /* light brown accent band */
     --color-gold: #a8926a;       /* muted warm accent */
-    --color-earth: #5c4533;      /* deep earthy brown — primary buttons */
-    --color-earth-light: #72604a; /* earth hover */
+    --color-earth: #9d6142;      /* terracotta — primary buttons */
+    --color-earth-light: #b37452; /* terracotta hover */
     --color-forest: #254520;     /* deeper sage — readable on cream/beige */
     --color-forest-light: #335525;
     --color-charcoal: #1c1b1f;
     --color-ink: #1c1b1f;
-    --color-muted: #6b6560;
+    --color-muted: #55504c;
 }
 
 [x-cloak] {
