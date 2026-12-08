@@ -274,10 +274,82 @@
 {{-- 5. Sample itineraries --}}
 @if($journeys->isNotEmpty())
 <section class="pp-section pp-itineraries" x-data="{ active: 0 }">
-    <div class="pp-wrap pp-itineraries__grid">
-        <div class="pp-itineraries__copy reveal">
-            <p class="pp-eyebrow">Sample itineraries</p>
-            <h2 class="pp-title">Begin from a journey, then make it yours.</h2>
+    <div class="pp-wrap pp-itineraries__intro reveal">
+        <p class="pp-eyebrow">Sample itineraries</p>
+        <h2 class="pp-title">Begin from a journey, then make it yours.</h2>
+    </div>
+
+    {{-- Mobile: horizontal snap cards --}}
+    <div class="pp-itineraries__rail" data-card-scroller-wrap>
+        <div class="pp-scroller pp-itineraries__scroller" data-card-scroller data-manual aria-label="Sample itineraries">
+            <div class="pp-scroller__track">
+                @foreach($journeys as $journey)
+                    @php
+                        $daysPart = $journey->days
+                            ? $journey->days.' days'
+                            : ($journey->duration_label ?: null);
+                        $cardMeta = collect([$daysPart, 'Private'])->filter()->implode(' • ');
+                        $cardRoute = collect($journey->routeStops())->pluck('name')->filter()->implode(' • ');
+                        if ($cardRoute === '') {
+                            $cardRoute = $journey->destinations->pluck('name')->filter()->implode(' • ');
+                        }
+                        if ($cardRoute === '') {
+                            $cardRoute = $journey->countries->pluck('name')->filter()->implode(' • ');
+                        }
+                        $cardSeason = $journey->seasonLabel();
+                        if ($cardSeason) {
+                            $cardSeason = str_replace(' · ', ' — ', $cardSeason);
+                        }
+                        $cardBadge = $journey->is_signature ? 'Signature journey' : 'Private journey';
+                        $cardHref = route('journeys.show', $journey);
+                        $cardCover = $journey->coverUrl();
+                    @endphp
+                    <article class="pp-icard" data-card-scroller-item>
+                        <a href="{{ $cardHref }}" class="pp-icard__media">
+                            @if($cardCover)
+                                <img src="{{ $journey->coverThumbUrl() ?: $cardCover }}" alt="{{ $journey->name }}" loading="lazy" decoding="async">
+                            @endif
+                            <span class="pp-icard__mark" aria-hidden="true">
+                                <svg viewBox="0 0 32 32" width="18" height="18" fill="none">
+                                    <circle cx="16" cy="16" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+                                    <circle cx="16" cy="16" r="1.6" fill="currentColor"/>
+                                    <path d="M16 4.5v3.2M16 24.3v3.2M4.5 16h3.2M24.3 16h3.2M8.2 8.2l2.3 2.3M21.5 21.5l2.3 2.3M8.2 23.8l2.3-2.3M21.5 10.5l2.3-2.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                        </a>
+                        <div class="pp-icard__body">
+                            <h3 class="pp-icard__title">
+                                <a href="{{ $cardHref }}">{{ $journey->name }}</a>
+                            </h3>
+                            @if($cardSeason)
+                                <p class="pp-icard__season">{{ $cardSeason }}</p>
+                            @endif
+                            <p class="pp-icard__meta">{{ $cardMeta }}</p>
+                            <span class="pp-icard__badge">
+                                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor">
+                                    <path d="M21.4 11.6 12.4 2.6a1.5 1.5 0 0 0-1.1-.4H4.5A1.5 1.5 0 0 0 3 3.7v6.8c0 .4.2.8.4 1.1l9 9a1.5 1.5 0 0 0 2.1 0l6.9-6.9a1.5 1.5 0 0 0 0-2.1ZM7.6 8.4a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z"/>
+                                </svg>
+                                {{ $cardBadge }}
+                            </span>
+                            @if($journey->teaser)
+                                <p class="pp-icard__teaser">{{ $journey->teaser }}</p>
+                            @endif
+                            @if($cardRoute)
+                                <div class="pp-icard__itinerary">
+                                    <p class="pp-icard__itinerary-label">Itinerary</p>
+                                    <p class="pp-icard__route">{{ $cardRoute }}</p>
+                                </div>
+                            @endif
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    {{-- Desktop: list + preview --}}
+    <div class="pp-wrap pp-itineraries__grid pp-itineraries__desktop reveal">
+        <div class="pp-itineraries__copy">
             <ul class="pp-rows">
                 @foreach($journeys as $i => $journey)
                     <li>
@@ -288,22 +360,15 @@
                             @mouseenter="active = {{ $i }}"
                             @focus="active = {{ $i }}"
                         >
-                            <span class="pp-row__media">
-                                @if($journey->coverUrl())
-                                    <img src="{{ $journey->coverThumbUrl() ?: $journey->coverUrl() }}" alt="" loading="lazy" decoding="async">
-                                @endif
-                            </span>
-                            <span class="pp-row__content">
-                                <span class="pp-row__name">{{ $journey->name }}</span>
-                                <span class="pp-row__meta">{{ $journey->days ? $journey->days.' days' : $journey->duration_label }}</span>
-                            </span>
+                            <span class="pp-row__name">{{ $journey->name }}</span>
+                            <span class="pp-row__meta">{{ $journey->days ? $journey->days.' days' : $journey->duration_label }}</span>
                         </a>
                     </li>
                 @endforeach
             </ul>
             <a href="{{ route('journeys.index') }}" class="pp-btn pp-btn--dark">All journeys</a>
         </div>
-        <div class="pp-itineraries__media reveal" aria-hidden="true">
+        <div class="pp-itineraries__media" aria-hidden="true">
             @foreach($journeys as $i => $journey)
                 <figure class="pp-itineraries__frame" x-show="active === {{ $i }}" @if($i !== 0) x-cloak @endif x-transition.opacity.duration.400ms>
                     @if($journey->coverUrl())
@@ -313,6 +378,10 @@
                 </figure>
             @endforeach
         </div>
+    </div>
+
+    <div class="pp-wrap pp-itineraries__mobile-cta">
+        <a href="{{ route('journeys.index') }}" class="pp-btn pp-btn--dark">All journeys</a>
     </div>
 </section>
 @endif

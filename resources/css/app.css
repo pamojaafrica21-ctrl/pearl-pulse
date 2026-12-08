@@ -2,22 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+    font-family: 'Wanderer';
+    src: url('/fonts/Wanderer.ttf') format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     /* Plain grounds stay off-white → very light brown (no pure white flats) */
-    --color-surface: #f4f0ed;    /* warm off-white — default cards/panels */
-    --color-cream: #f4f0ed;      /* page ground */
+    --color-surface: #ffffff;    /* page / panel ground */
+    --color-cream: #ffffff;      /* page ground */
     --color-sand: #ebe4d4;       /* soft sand */
     --color-beige: #eae3dc;      /* very light brown (Rothschild cream) */
     --color-sand-deep: #d5c3a3;  /* warm sand mid */
     --color-brown: #c3aa84;      /* light brown accent band */
     --color-gold: #a8926a;       /* muted warm accent */
-    --color-earth: #9d6142;      /* terracotta — primary buttons */
-    --color-earth-light: #b37452; /* terracotta hover */
+    --color-earth: #9f5839;      /* terracotta — primary / solid buttons */
+    --color-earth-light: #b56b49; /* terracotta hover */
     --color-forest: #254520;     /* deeper sage — readable on cream/beige */
     --color-forest-light: #335525;
     --color-charcoal: #1c1b1f;
     --color-ink: #1c1b1f;
     --color-muted: #55504c;
+    --font-display: 'Wanderer', ui-serif, Georgia, serif;
 }
 
 [x-cloak] {
@@ -38,7 +47,7 @@
     }
 
     h1, h2, h3, .font-display {
-        font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+        font-family: var(--font-display);
     }
 
     p {
@@ -863,7 +872,7 @@
 
     .journey-quiz__tile-label {
         position: static;
-        font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+        font-family: var(--font-display), ui-serif, Georgia, serif;
         font-size: clamp(1.25rem, 3.5vw, 1.85rem);
         line-height: 1.1;
         display: block;
@@ -1085,7 +1094,7 @@
         left: 1rem;
         right: 1rem;
         z-index: 1;
-        font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+        font-family: var(--font-display), ui-serif, Georgia, serif;
         font-size: clamp(1.6rem, 2.4vw, 2rem);
         line-height: 1.1;
         color: #fff;
@@ -1519,7 +1528,7 @@
 
     .journey-card--signature .journey-card__title {
         margin-top: 0.45rem;
-        font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+        font-family: var(--font-display), ui-serif, Georgia, serif;
         font-size: clamp(1.55rem, 1.25rem + 1vw, 2rem);
         line-height: 1.15;
         color: #fff;
@@ -1678,7 +1687,7 @@
     }
 
     .home-section-title {
-        font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+        font-family: var(--font-display), ui-serif, Georgia, serif;
         font-size: clamp(2.15rem, 1.35rem + 2.2vw, 3.65rem);
         line-height: 1.08;
         letter-spacing: -0.015em;
@@ -2126,7 +2135,7 @@
     }
 
     .mobile-drawer__primary-item {
-        font-family: "Cormorant Garamond", Georgia, serif;
+        font-family: var(--font-display), Georgia, serif;
         font-size: 1.65rem;
         line-height: 1.15;
         letter-spacing: 0.01em;
@@ -4188,7 +4197,7 @@
 }
 
 .journey-jump__aside-name {
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: 1.05rem;
     line-height: 1.2;
     color: var(--color-charcoal);
@@ -4367,7 +4376,7 @@ body:has(.journey-sticky-bar) {
 
 .journey-card--listing .journey-card__title {
     margin-top: 0.4rem;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.45rem, 1.2rem + 0.7vw, 1.85rem);
     line-height: 1.15;
     color: var(--color-charcoal);
@@ -4683,7 +4692,7 @@ body:has(.journey-sticky-bar) {
 
 .day-chapter__meta dd {
     margin: 0.35rem 0 0;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: 1.2rem;
     line-height: 1.3;
     color: var(--color-charcoal);
@@ -4856,7 +4865,7 @@ body:has(.journey-sticky-bar) {
 }
 
 .pulse-mosaic__title {
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.65rem, 1.35rem + 0.8vw, 2.2rem);
     line-height: 1.05;
     color: #fff;
@@ -4989,7 +4998,7 @@ body:has(.journey-sticky-bar) {
 }
 
 .true-pulse-feed__title {
-    font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+    font-family: var(--font-display);
     font-size: clamp(2rem, 4vw, 3rem);
     line-height: 1.1;
     color: var(--color-charcoal, #2c241c);
@@ -5335,7 +5344,7 @@ body:has(.journey-sticky-bar) {
 
 .people-card__title {
     margin: 0;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.85rem, 1.5rem + 0.9vw, 2.45rem);
     line-height: 1.1;
     color: var(--color-charcoal);
@@ -6374,7 +6383,7 @@ trix-editor {
 
 .guest-voices__card-title {
     margin-bottom: 0.6rem;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: 1.45rem;
     line-height: 1.15;
     color: var(--color-charcoal);
@@ -6491,7 +6500,7 @@ trix-editor {
 }
 
 .how-steps__mark {
-    font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+    font-family: var(--font-display);
     font-size: clamp(2rem, 1.7rem + 1vw, 2.75rem);
     line-height: 1;
     color: rgb(37 69 32 / 0.55);
@@ -6638,7 +6647,7 @@ trix-editor {
     gap: 1rem;
     padding: 1.35rem 0;
     text-align: left;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem);
     font-weight: 600;
     color: var(--color-charcoal);

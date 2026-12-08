@@ -10,7 +10,7 @@
     <meta name="description" content="@yield('meta_description', 'Private, tailor-made journeys across Uganda, Rwanda, Kenya, and Tanzania with Pearl Pulse Safaris.')">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=cormorant-garamond:400,500,600,700|great-vibes:400|outfit:300,400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=great-vibes:400|outfit:300,400,500,600&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/css/redesign.css', 'resources/js/app.js'])
     @livewireStyles

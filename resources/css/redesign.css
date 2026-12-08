@@ -11,7 +11,7 @@
     --pp-line: rgb(36 34 29 / 0.16);
     --pp-line-light: rgb(255 255 255 / 0.2);
     --pp-gold: #9a7f4f;
-    --pp-ground: var(--color-cream, #f4f0ed);
+    --pp-ground: var(--color-cream, #ffffff);
     --pp-ink: #1c1b1f;
     --pp-muted: #55504c;
     --pp-tone-1: #d9ccb4;
@@ -78,7 +78,7 @@
 
 .pp-title {
     margin: 0;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-weight: 400;
     font-size: clamp(2.3rem, 1.5rem + 3vw, 4rem);
     line-height: 1.06;
@@ -121,9 +121,9 @@
     align-items: center;
     justify-content: center;
     padding: 0.95rem 1.7rem;
-    border: 1px solid var(--color-earth, #9d6142);
+    border: 1px solid var(--color-earth, #9f5839);
     border-radius: 0;
-    background: var(--color-earth, #9d6142);
+    background: var(--color-earth, #9f5839);
     color: #fff;
     font-size: 0.68rem;
     font-weight: 500;
@@ -136,35 +136,39 @@
 }
 
 .pp-btn:hover {
-    background: var(--color-earth-light, #b37452);
-    border-color: var(--color-earth-light, #b37452);
+    background: var(--color-earth-light, #b56b49);
+    border-color: var(--color-earth-light, #b56b49);
     color: #fff;
 }
 
+/* Dark / black fill — not terracotta */
 .pp-btn--dark {
-    border-color: var(--color-earth, #9d6142);
-    background: var(--color-earth, #9d6142);
+    border-color: var(--pp-dark, #24221d);
+    background: var(--pp-dark, #24221d);
     color: #fff;
 }
 
 .pp-btn--dark:hover {
-    background: var(--color-earth-light, #b37452);
-    border-color: var(--color-earth-light, #b37452);
+    background: #35322b;
+    border-color: #35322b;
     color: #fff;
 }
 
+/* Explicit terracotta fill */
 .pp-btn--solid {
-    background: var(--color-earth, #9d6142);
-    border-color: var(--color-earth, #9d6142);
+    background: var(--color-earth, #9f5839);
+    border-color: var(--color-earth, #9f5839);
     color: #fff;
 }
 
 .pp-btn--solid:hover {
-    background: var(--color-earth-light, #b37452);
-    border-color: var(--color-earth-light, #b37452);
+    background: var(--color-earth-light, #b56b49);
+    border-color: var(--color-earth-light, #b56b49);
 }
 
+/* Transparent on dark grounds */
 .pp-btn--light {
+    background: transparent;
     border-color: rgb(255 255 255 / 0.75);
     color: #fff;
 }
@@ -175,8 +179,17 @@
     border-color: #fff;
 }
 
+/* Softer transparent outline */
 .pp-btn--ghost {
+    background: transparent;
     border-color: rgb(255 255 255 / 0.3);
+    color: #fff;
+}
+
+.pp-btn--ghost:hover {
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 255 255 / 0.55);
+    color: #fff;
 }
 
 .pp-btn--small {
@@ -262,7 +275,7 @@
 }
 
 .site-header__plan {
-    border: 1px solid var(--color-earth, #9d6142) !important;
+    border: 1px solid var(--color-earth, #9f5839) !important;
     border-radius: 0 !important;
     font-size: 0.66rem !important;
     font-weight: 500;
@@ -284,7 +297,7 @@
 
 .site-nav-panel__section,
 .site-nav-panel__list-item {
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
 }
 
 .site-nav-panel__eyebrow {
@@ -388,7 +401,7 @@
 .pp-hero__title {
     margin: 0;
     max-width: 14ch;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-weight: 400;
     font-size: clamp(3rem, 1.8rem + 5vw, 6rem);
     line-height: 1;
@@ -653,7 +666,7 @@
 
 .pp-dest__name {
     margin: 0;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-weight: 400;
     font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
     line-height: 1.05;
@@ -710,61 +723,182 @@
 
 /* Sample itineraries */
 
-.pp-itineraries__grid {
-    display: grid;
-    gap: 2.5rem;
-}
-
-.pp-itineraries__copy .pp-title {
-    max-width: 13ch;
-}
-
-.pp-rows {
-    margin: 2.25rem 0 2.25rem;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 1rem;
-}
-
-.pp-row {
-    display: flex;
-    flex-direction: column;
-    color: var(--pp-ink);
-    background: var(--pp-dark);
+.pp-itineraries {
     overflow: hidden;
 }
 
-.pp-row__media {
+.pp-itineraries__intro .pp-title {
+    max-width: 13ch;
+    font-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.6rem);
+}
+
+.pp-itineraries__desktop {
+    display: none;
+}
+
+.pp-itineraries__mobile-cta {
+    margin-top: 1.5rem;
+}
+
+.pp-itineraries__rail {
+    margin-top: 1.5rem;
+}
+
+.pp-itineraries__scroller {
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+}
+
+.pp-itineraries__scroller .pp-scroller__track {
+    gap: 0.75rem;
+    align-items: stretch;
+    padding-right: 1rem;
+}
+
+.pp-icard {
+    flex: 0 0 min(92vw, 24rem);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    color: #171513;
+}
+
+.pp-icard__media {
     position: relative;
     display: block;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 11;
     background: var(--pp-tone-3);
     overflow: hidden;
 }
 
-.pp-row__media img {
+.pp-icard__media img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.8s ease;
 }
 
-.pp-row:hover .pp-row__media img {
-    transform: scale(1.04);
+.pp-icard__mark {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 50%;
+    background: var(--color-earth, #9f5839);
+    color: #fff;
+    box-shadow: 0 10px 22px rgb(0 0 0 / 0.22);
 }
 
-.pp-row__content {
+.pp-icard__body {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.2rem 1.15rem 1.45rem;
+}
+
+.pp-icard__title {
+    margin: 0;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-size: clamp(2rem, 1.55rem + 2.2vw, 2.55rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+.pp-icard__title a {
+    color: inherit;
+}
+
+.pp-icard__season {
+    margin: 0;
+    font-size: 0.98rem;
+    color: #2a2724;
+}
+
+.pp-icard__meta {
+    margin: 0.05rem 0 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #1d1b19;
+}
+
+.pp-icard__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: fit-content;
+    margin-top: 0.2rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 0.35rem;
+    background: var(--color-earth, #9f5839);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.pp-icard__teaser {
+    margin: 0.15rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #5c5752;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+.pp-icard__itinerary {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+}
+
+.pp-icard__itinerary-label {
+    margin: 0;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #1d1b19;
+}
+
+.pp-icard__route {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #5c5752;
+}
+
+/* Desktop list leftovers */
+.pp-rows {
+    margin: 2.25rem 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--pp-line);
+}
+
+.pp-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.1rem 1.15rem;
-    background: var(--pp-ground);
+    gap: 1.5rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--pp-line);
+    color: var(--pp-ink);
+    transition: padding-left 0.3s ease, color 0.2s ease;
 }
 
 .pp-row__name {
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.65rem);
     line-height: 1.2;
 }
@@ -777,9 +911,15 @@
     color: var(--pp-muted);
 }
 
-.pp-row.is-active .pp-row__name,
-.pp-row:hover .pp-row__name {
-    color: var(--color-earth, #9d6142);
+.pp-row.is-active,
+.pp-row:hover {
+    padding-left: 0.6rem;
+    color: var(--color-earth, #9f5839);
+}
+
+.pp-row.is-active .pp-row__meta,
+.pp-row:hover .pp-row__meta {
+    color: inherit;
 }
 
 .pp-itineraries__media {
@@ -805,50 +945,32 @@
     text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
 }
 
+@media (max-width: 1023px) {
+    .pp-itineraries {
+        padding-block: 2.75rem 3.25rem;
+    }
+
+    .pp-itineraries__intro .pp-title {
+        max-width: 16ch;
+    }
+}
+
 @media (min-width: 1024px) {
-    .pp-itineraries__grid {
-        grid-template-columns: 1fr 1.1fr;
-        gap: 5rem;
-        align-items: stretch;
-    }
-
-    .pp-rows {
-        display: block;
-        gap: 0;
-        border-top: 1px solid var(--pp-line);
-    }
-
-    .pp-row {
-        flex-direction: row;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 1.5rem;
-        padding: 1.05rem 0;
-        border-bottom: 1px solid var(--pp-line);
-        background: transparent;
-        overflow: visible;
-        transition: padding-left 0.3s ease, color 0.2s ease;
-    }
-
-    .pp-row__media {
+    .pp-itineraries__rail,
+    .pp-itineraries__mobile-cta {
         display: none;
     }
 
-    .pp-row__content {
-        display: contents;
-        padding: 0;
-        background: transparent;
+    .pp-itineraries__desktop {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 5rem;
+        align-items: stretch;
+        margin-top: 0.5rem;
     }
 
-    .pp-row.is-active,
-    .pp-row:hover {
-        padding-left: 0.6rem;
-        color: var(--color-earth, #9d6142);
-    }
-
-    .pp-row.is-active .pp-row__name,
-    .pp-row:hover .pp-row__name {
-        color: inherit;
+    .pp-itineraries__intro .pp-title {
+        max-width: 13ch;
     }
 
     .pp-itineraries__media {
@@ -1033,7 +1155,7 @@
 
 .pp-quote__text {
     margin: 0;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem);
     line-height: 1.3;
 }
@@ -1214,7 +1336,7 @@ a.pp-card:hover .pp-card__media img {
 
 .pp-stay-card__body h3 {
     margin: 0;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-weight: 400;
     font-size: clamp(2rem, 1.5rem + 1.4vw, 2.8rem);
     line-height: 1.02;
@@ -1346,7 +1468,7 @@ a.pp-card:hover .pp-card__media img {
     border: 0;
     background: transparent;
     color: var(--pp-ink);
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
     text-align: left;
     cursor: pointer;
@@ -1531,7 +1653,7 @@ a.pp-card:hover .pp-card__media img {
 
 .pp-jrow__title {
     margin: 0;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-weight: 400;
     font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.9rem);
     line-height: 1.08;
@@ -1567,7 +1689,7 @@ a.pp-card:hover .pp-card__media img {
 }
 
 .pp-jrow__price {
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: 1.3rem;
 }
 
@@ -1660,7 +1782,7 @@ a.pp-card:hover .pp-card__media img {
 .pp-dhero__title {
     margin: 0;
     max-width: 14ch;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-weight: 400;
     font-size: clamp(2.8rem, 1.8rem + 4.2vw, 5.4rem);
     line-height: 1.02;
@@ -1773,7 +1895,7 @@ a.pp-card:hover .pp-card__media img {
 .pp-highlights li {
     padding: 1rem 0;
     border-bottom: 1px solid var(--pp-line);
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: 1.3rem;
 }
 
@@ -1886,7 +2008,7 @@ a.pp-card:hover .pp-card__media img {
     justify-content: center;
     border: 2px solid #fff;
     border-radius: 9999px;
-    background: var(--color-earth, #9d6142);
+    background: var(--color-earth, #9f5839);
     color: #fff;
     font: 600 0.78rem/1 'Outfit', ui-sans-serif, system-ui, sans-serif;
     box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
@@ -1977,7 +2099,7 @@ a.pp-card:hover .pp-card__media img {
 
 .pp-day__title {
     flex: 1;
-    font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
     line-height: 1.1;
 }
