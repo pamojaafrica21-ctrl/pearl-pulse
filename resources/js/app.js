@@ -172,16 +172,13 @@ function initCardScrollers() {
         root.addEventListener('focusout', (event) => {
             if (!root.contains(event.relatedTarget)) release();
         });
+        // Pause autoplay on wheel, but never steal vertical page scroll.
         root.addEventListener(
             'wheel',
-            (event) => {
-                if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-                    root.scrollLeft += event.deltaY;
-                    event.preventDefault();
-                }
+            () => {
                 bumpInteraction();
             },
-            { passive: false }
+            { passive: true }
         );
         root.addEventListener(
             'scroll',
@@ -191,9 +188,15 @@ function initCardScrollers() {
             { passive: true }
         );
 
+        const clearDrag = () => {
+            drag = null;
+            root.classList.remove('is-dragging');
+        };
+
         root.addEventListener('pointerdown', (event) => {
             if (event.pointerType === 'mouse' && event.button !== 0) return;
-            if (event.target.closest('a, button')) return;
+            // Allow drag on card links; only skip real controls.
+            if (event.target.closest('button, input, textarea, select, label')) return;
             drag = {
                 pointerId: event.pointerId,
                 startX: event.clientX,
@@ -217,10 +220,17 @@ function initCardScrollers() {
         });
 
         const endDrag = (event) => {
-            if (!drag || drag.pointerId !== event.pointerId) return;
+            if (!drag || (event.pointerId != null && drag.pointerId !== event.pointerId)) return;
             const wasDrag = drag.moved;
-            drag = null;
-            root.classList.remove('is-dragging');
+            const pointerId = drag.pointerId;
+            clearDrag();
+            try {
+                if (root.hasPointerCapture?.(pointerId)) {
+                    root.releasePointerCapture(pointerId);
+                }
+            } catch {
+                // Ignore release failures.
+            }
             index = nearestIndex();
             if (wasDrag) {
                 suppressClick = true;
@@ -233,6 +243,7 @@ function initCardScrollers() {
 
         root.addEventListener('pointerup', endDrag);
         root.addEventListener('pointercancel', endDrag);
+        root.addEventListener('lostpointercapture', endDrag);
 
         root.addEventListener(
             'click',

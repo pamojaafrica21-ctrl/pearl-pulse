@@ -488,7 +488,6 @@
 .pp-intro__media img,
 .pp-exp-card__media img,
 .pp-dest > img,
-.pp-itineraries__frame img,
 .pp-tile__media img,
 .pp-card__media img {
     position: absolute;
@@ -502,14 +501,17 @@
     .pp-intro__grid {
         grid-template-columns: 1.2fr minmax(0, 26rem);
         gap: 4.5rem;
-        align-items: start;
+        align-items: stretch;
     }
 
     .pp-intro__media {
         width: 100%;
         max-width: 26rem;
         justify-self: end;
-        aspect-ratio: 3 / 4.8;
+        /* Match copy column height so the frame ends with the Discover link */
+        aspect-ratio: auto;
+        min-height: 0;
+        align-self: stretch;
     }
 }
 
@@ -526,6 +528,19 @@
     padding-inline: 1.25rem;
     scroll-padding-inline: 1.25rem;
     cursor: grab;
+}
+
+/* Experiences / why tiles — not itineraries mobile cards */
+.pp-experiences .pp-scroller,
+.pp-why .pp-scroller {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.pp-experiences .pp-scroller img,
+.pp-why .pp-scroller img {
+    -webkit-user-drag: none;
+    pointer-events: none;
 }
 
 .pp-scroller::-webkit-scrollbar {
@@ -592,6 +607,19 @@
     .pp-scroller {
         padding-inline: max(2rem, calc((100vw - var(--pp-wrap)) / 2 + 2rem));
         scroll-padding-inline: max(2rem, calc((100vw - var(--pp-wrap)) / 2 + 2rem));
+    }
+
+    /* Experiences: exactly two cards in the wrap, no third-card peek */
+    .pp-experiences .pp-scroller {
+        width: calc(min(100vw, var(--pp-wrap)) - 4rem);
+        max-width: 100%;
+        margin-inline: auto;
+        padding-inline: 0;
+        scroll-padding-inline: 0;
+    }
+
+    .pp-experiences .pp-exp-card {
+        flex-basis: calc((min(100vw, var(--pp-wrap)) - 4rem - 1.25rem) / 2);
     }
 }
 
@@ -728,15 +756,11 @@
 }
 
 .pp-itineraries__intro .pp-title {
-    max-width: 13ch;
+    max-width: none;
     font-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.6rem);
 }
 
-.pp-itineraries__desktop {
-    display: none;
-}
-
-.pp-itineraries__mobile-cta {
+.pp-itineraries__cta {
     margin-top: 1.5rem;
 }
 
@@ -762,6 +786,7 @@
     flex-direction: column;
     background: #ffffff;
     color: #171513;
+    border: 1px solid var(--pp-line);
 }
 
 .pp-icard__media {
@@ -878,105 +903,34 @@
     color: #5c5752;
 }
 
-/* Desktop list leftovers */
-.pp-rows {
-    margin: 2.25rem 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--pp-line);
-}
-
-.pp-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 1.05rem 0;
-    border-bottom: 1px solid var(--pp-line);
-    color: var(--pp-ink);
-    transition: padding-left 0.3s ease, color 0.2s ease;
-}
-
-.pp-row__name {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
-    font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.65rem);
-    line-height: 1.2;
-}
-
-.pp-row__meta {
-    flex-shrink: 0;
-    font-size: 0.64rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--pp-muted);
-}
-
-.pp-row.is-active,
-.pp-row:hover {
-    padding-left: 0.6rem;
-    color: var(--color-earth, #9f5839);
-}
-
-.pp-row.is-active .pp-row__meta,
-.pp-row:hover .pp-row__meta {
-    color: inherit;
-}
-
-.pp-itineraries__media {
-    display: none;
-}
-
-.pp-itineraries__frame {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    background: var(--pp-tone-3);
-    overflow: hidden;
-}
-
-.pp-itineraries__frame figcaption {
-    position: absolute;
-    left: 1rem;
-    bottom: 1rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #fff;
-    text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
-}
-
 @media (max-width: 1023px) {
     .pp-itineraries {
         padding-block: 2.75rem 3.25rem;
     }
-
-    .pp-itineraries__intro .pp-title {
-        max-width: 16ch;
-    }
 }
 
 @media (min-width: 1024px) {
-    .pp-itineraries__rail,
-    .pp-itineraries__mobile-cta {
-        display: none;
-    }
-
-    .pp-itineraries__desktop {
-        display: grid;
-        grid-template-columns: 1fr 1.1fr;
-        gap: 5rem;
-        align-items: stretch;
-        margin-top: 0.5rem;
-    }
-
     .pp-itineraries__intro .pp-title {
-        max-width: 13ch;
+        white-space: nowrap;
     }
 
-    .pp-itineraries__media {
-        display: block;
-        position: relative;
-        min-height: 36rem;
+    /* Desktop: ~2 journey cards like Experiences */
+    .pp-itineraries .pp-scroller {
+        width: calc(min(100vw, var(--pp-wrap)) - 4rem);
+        max-width: 100%;
+        margin-inline: auto;
+        padding-inline: 0;
+        scroll-padding-inline: 0;
+    }
+
+    .pp-itineraries__scroller .pp-scroller__track {
+        gap: 1.25rem;
+        padding-right: 0;
+    }
+
+    .pp-itineraries .pp-icard {
+        flex-basis: calc((min(100vw, var(--pp-wrap)) - 4rem - 1.25rem) / 2);
+        scroll-snap-align: start;
     }
 }
 
@@ -1180,7 +1134,115 @@
     }
 }
 
-/* Cards (specialists, people, stays) */
+/* Specialist journeys mosaic (3 tall + 2 wide) */
+
+.pp-specialists__mosaic {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.pp-spanel {
+    position: relative;
+    display: block;
+    min-height: 22rem;
+    overflow: hidden;
+    color: #fff;
+    background: var(--pp-dark-2);
+}
+
+.pp-spanel__media {
+    position: absolute;
+    inset: 0;
+}
+
+.pp-spanel__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pp-spanel:hover .pp-spanel__media img {
+    transform: scale(1.04);
+}
+
+.pp-spanel__veil {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to bottom, rgb(0 0 0 / 0.55) 0%, rgb(0 0 0 / 0.12) 32%, transparent 48%),
+        linear-gradient(to top, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.28) 38%, transparent 62%);
+    pointer-events: none;
+}
+
+.pp-spanel__copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: 100%;
+    min-height: inherit;
+    padding: 1.5rem 1.35rem;
+}
+
+.pp-spanel__copy h3 {
+    margin: 0;
+    max-width: 12ch;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+.pp-spanel__copy p {
+    margin: 0;
+    max-width: 28rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.88);
+}
+
+@media (min-width: 768px) {
+    .pp-spanel__copy {
+        padding: 1.85rem 1.65rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .pp-specialists__mosaic {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1rem;
+    }
+
+    .pp-spanel {
+        min-height: 0;
+    }
+
+    /* Top row: three tall panels */
+    .pp-spanel:nth-child(1),
+    .pp-spanel:nth-child(2),
+    .pp-spanel:nth-child(3) {
+        grid-column: span 2;
+        aspect-ratio: 3 / 4.2;
+    }
+
+    /* Bottom row: two wider panels */
+    .pp-spanel:nth-child(4),
+    .pp-spanel:nth-child(5) {
+        grid-column: span 3;
+        aspect-ratio: 16 / 9.5;
+    }
+
+    .pp-spanel:nth-child(4):last-child {
+        grid-column: 1 / -1;
+        aspect-ratio: 21 / 9;
+    }
+}
+
+/* Cards (people, stays) */
 
 .pp-cards {
     display: grid;

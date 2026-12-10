@@ -273,16 +273,15 @@
 
 {{-- 5. Sample itineraries --}}
 @if($journeys->isNotEmpty())
-<section class="pp-section pp-itineraries" x-data="{ active: 0 }">
+<section class="pp-section pp-itineraries">
     <div class="pp-wrap pp-itineraries__intro reveal">
         <p class="pp-eyebrow">Sample itineraries</p>
         <h2 class="pp-title">Begin from a journey, then make it yours.</h2>
     </div>
 
-    {{-- Mobile: horizontal snap cards --}}
     <div class="pp-itineraries__rail" data-card-scroller-wrap>
         <div class="pp-scroller pp-itineraries__scroller" data-card-scroller data-manual aria-label="Sample itineraries">
-            <div class="pp-scroller__track">
+            <div class="pp-scroller__track" data-card-scroller-track>
                 @foreach($journeys as $journey)
                     @php
                         $daysPart = $journey->days
@@ -345,42 +344,15 @@
                 @endforeach
             </div>
         </div>
-    </div>
-
-    {{-- Desktop: list + preview --}}
-    <div class="pp-wrap pp-itineraries__grid pp-itineraries__desktop reveal">
-        <div class="pp-itineraries__copy">
-            <ul class="pp-rows">
-                @foreach($journeys as $i => $journey)
-                    <li>
-                        <a
-                            href="{{ route('journeys.show', $journey) }}"
-                            class="pp-row"
-                            :class="{ 'is-active': active === {{ $i }} }"
-                            @mouseenter="active = {{ $i }}"
-                            @focus="active = {{ $i }}"
-                        >
-                            <span class="pp-row__name">{{ $journey->name }}</span>
-                            <span class="pp-row__meta">{{ $journey->days ? $journey->days.' days' : $journey->duration_label }}</span>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-            <a href="{{ route('journeys.index') }}" class="pp-btn pp-btn--dark">All journeys</a>
-        </div>
-        <div class="pp-itineraries__media" aria-hidden="true">
-            @foreach($journeys as $i => $journey)
-                <figure class="pp-itineraries__frame" x-show="active === {{ $i }}" @if($i !== 0) x-cloak @endif x-transition.opacity.duration.400ms>
-                    @if($journey->coverUrl())
-                        <img src="{{ $journey->coverThumbUrl() ?: $journey->coverUrl() }}" alt="{{ $journey->name }}" loading="lazy" decoding="async">
-                    @endif
-                    <figcaption>{{ $journey->destinations->first()?->name ?? $journey->countries->first()?->name }} · {{ $journey->days ? $journey->days.' days' : $journey->duration_label }}</figcaption>
-                </figure>
-            @endforeach
+        <div class="pp-wrap">
+            <div class="pp-arrows">
+                <button type="button" class="pp-arrow" data-card-scroller-prev aria-label="Previous itineraries">&larr;</button>
+                <button type="button" class="pp-arrow" data-card-scroller-next aria-label="Next itineraries">&rarr;</button>
+            </div>
         </div>
     </div>
 
-    <div class="pp-wrap pp-itineraries__mobile-cta">
+    <div class="pp-wrap pp-itineraries__cta">
         <a href="{{ route('journeys.index') }}" class="pp-btn pp-btn--dark">All journeys</a>
     </div>
 </section>
@@ -491,7 +463,7 @@
 </section>
 @endif
 
-{{-- 9. Specialist journeys --}}
+{{-- 9. Specialist journeys — mosaic: 3 tall + 2 wide --}}
 @if($specialists->isNotEmpty())
 <section class="pp-section pp-section--dark pp-specialists">
     <div class="pp-wrap">
@@ -504,20 +476,20 @@
             </div>
             <a href="{{ route('specialist.index') }}" class="pp-link pp-link--light pp-link--small">All specialist journeys</a>
         </div>
-        <div class="pp-cards reveal-stagger">
-            @foreach($specialists as $specialist)
-                <a href="{{ route('specialist.show', $specialist) }}" class="pp-card pp-card--dark">
-                    <div class="pp-card__media">
+        <div class="pp-specialists__mosaic reveal-stagger">
+            @foreach($specialists->take(5) as $specialist)
+                <a href="{{ route('specialist.show', $specialist) }}" class="pp-spanel">
+                    <div class="pp-spanel__media" aria-hidden="true">
                         @if($specialist->coverUrl())
-                            <img src="{{ $specialist->coverThumbUrl() ?: $specialist->coverUrl() }}" alt="{{ $specialist->name }}" loading="lazy" decoding="async">
+                            <img src="{{ $specialist->coverThumbUrl() ?: $specialist->coverUrl() }}" alt="" loading="lazy" decoding="async">
                         @endif
                     </div>
-                    <div class="pp-card__body">
+                    <div class="pp-spanel__veil" aria-hidden="true"></div>
+                    <div class="pp-spanel__copy">
                         <h3>{{ $specialist->subtitle ?: $specialist->name }}</h3>
                         @if($specialist->teaser)
                             <p>{{ $specialist->teaser }}</p>
                         @endif
-                        <span class="pp-btn pp-btn--light pp-btn--small">Explore this journey</span>
                     </div>
                 </a>
             @endforeach
