@@ -1,3 +1,4 @@
+<div @class(['enquiry-form-root', 'h-full' => $variant === 'contact'])>
 @if($variant === 'proposal')
     <div class="enquiry-flow enquiry-flow--proposal">
         @if($submitted)
@@ -321,15 +322,11 @@
                     >Back</button>
 
                     <div class="flex flex-wrap items-center gap-4">
-                        <template x-if="step < total">
-                            <button type="button" class="btn-primary" @click="next()">Continue</button>
-                        </template>
-                        <template x-if="step === total">
-                            <button type="submit" class="btn-primary" wire:loading.attr="disabled">
-                                <span wire:loading.remove wire:target="submit">Send enquiry</span>
-                                <span wire:loading wire:target="submit">Sending…</span>
-                            </button>
-                        </template>
+                        <button type="button" class="btn-primary" @click="next()" x-show="step < total">Continue</button>
+                        <button type="submit" class="btn-primary" wire:loading.attr="disabled" x-show="step === total" x-cloak>
+                            <span wire:loading.remove wire:target="submit">Send enquiry</span>
+                            <span wire:loading wire:target="submit">Sending…</span>
+                        </button>
                     </div>
                 </div>
             </form>
@@ -416,3 +413,4 @@
 </script>
 @endscript
 @endif
+</div>

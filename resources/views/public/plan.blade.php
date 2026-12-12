@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Plan your journey | Pearl Pulse Safaris')
-@section('meta_description', 'Tell us what you are dreaming about. We will design a private proposal around you.')
+@section('meta_description', 'Tell us where you want to go, when and who is travelling. A Pearl Pulse specialist will design a private East African safari proposal around you.')
 
 @section('content')
 <section class="surface surface--beige pt-16 pb-10 lg:pt-20">

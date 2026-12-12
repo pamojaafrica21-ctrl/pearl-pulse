@@ -150,7 +150,6 @@ class HomeController extends Controller
 
         return view('public.home', [
             'heroSlides' => $settings->heroSlides(),
-            'heroEyebrow' => $settings->get('home_hero_eyebrow', 'Uganda-based specialists'),
             'whyTileImages' => $orderedCountries->map(fn (Country $c) => $c->coverThumbUrl() ?: $c->coverUrl())->filter()->values(),
             'trustItems' => $trustItems,
             'homeIntroEyebrow' => $settings->get('home_intro_eyebrow', 'Africa, deeply personal'),

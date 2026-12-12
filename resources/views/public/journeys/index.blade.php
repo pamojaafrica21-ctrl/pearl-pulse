@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $heading.' | Pearl Pulse Safaris')
-@section('meta_description', 'Private, tailor-made safari journeys across Uganda, Rwanda, Kenya, and Tanzania.')
+@section('meta_description', 'Browse sample private safari itineraries across Uganda, Rwanda, Kenya and Tanzania — gorilla trekking, big-five safaris and more — then tailor any journey to you.')
 
 @section('content')
 @php
@@ -87,7 +87,7 @@
     <section class="pp-jlist" x-show="view === 'list'">
         <div class="pp-wrap reveal-stagger">
             @forelse($journeys as $journey)
-                <x-journey-card :journey="$journey" variant="row" />
+                <x-journey-card :journey="$journey" variant="row" :level="2" />
             @empty
                 <p class="pp-empty">No journeys match these filters. <a href="{{ route('journeys.index') }}" class="pp-link pp-link--small">Clear filters</a> or <a href="{{ route('plan') }}" class="pp-link pp-link--small">plan a journey</a> with us.</p>
             @endforelse

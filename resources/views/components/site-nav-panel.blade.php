@@ -389,7 +389,7 @@
                                     <div class="site-nav-panel__preview-copy">
                                         <p class="site-nav-panel__preview-title">{{ $item['label'] }}</p>
                                         <p>{{ $item['teaser'] }}</p>
-                                        <a href="{{ $item['href'] }}">Read more</a>
+                                        <a href="{{ $item['href'] }}">Read more<span class="sr-only"> about {{ $item['label'] }}</span></a>
                                     </div>
                                 </div>
                             </div>

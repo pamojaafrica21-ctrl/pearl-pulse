@@ -389,7 +389,25 @@
     width: 100%;
     max-width: var(--pp-wrap);
     margin-inline: auto;
-    padding: 5rem 1.25rem 4rem;
+    padding: 5rem 1.25rem 5.5rem;
+}
+
+/* Slide bars (left) and arrows (right) sit low, just above the strip's divider line */
+.pp-hero__controls {
+    position: absolute;
+    inset-inline: 1.25rem;
+    bottom: 1rem;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+    .pp-hero__controls {
+        inset-inline: 2rem;
+    }
 }
 
 @media (min-width: 1024px) {
@@ -400,10 +418,10 @@
 
 .pp-hero__title {
     margin: 0;
-    max-width: 14ch;
+    max-width: none;
     font-family: var(--font-display), ui-serif, Georgia, serif;
     font-weight: 400;
-    font-size: clamp(3rem, 1.8rem + 5vw, 6rem);
+    font-size: clamp(3rem, 1.2rem + 3.2vw, 4.25rem);
     line-height: 1;
     letter-spacing: -0.015em;
     color: #fff;
@@ -426,7 +444,6 @@
 .pp-hero__dots {
     display: flex;
     gap: 0.25rem;
-    margin-top: 2.5rem;
 }
 
 .pp-hero__dot {
@@ -822,8 +839,15 @@
 
 .pp-icard__body {
     display: grid;
+    flex: 1 1 auto;
+    align-content: start;
     gap: 0.5rem;
     padding: 1.2rem 1.15rem 1.45rem;
+}
+
+.pp-icard__cta {
+    justify-self: start;
+    margin-top: 0.75rem;
 }
 
 .pp-icard__title {
@@ -2636,7 +2660,11 @@ body {
     }
 
     .pp-hero__inner {
-        padding-block: 3.5rem 2.5rem;
+        padding-block: 3.5rem 4.5rem;
+    }
+
+    .pp-hero__controls {
+        bottom: 0.75rem;
     }
 
     .pp-hero__actions .pp-btn {
@@ -2964,6 +2992,11 @@ body {
 }
 
 @media (max-width: 767px) {
+    /* Taller, portrait-leaning cards on small screens */
+    .pp-exp-card__media {
+        aspect-ratio: 4 / 5;
+    }
+
     .pp-exp-card__body {
         padding: 4rem 1.1rem 1.1rem;
     }
@@ -2974,5 +3007,57 @@ body {
         -webkit-box-orient: vertical;
         overflow: hidden;
         font-size: 0.82rem;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Mobile polish: touch targets, safe areas, short landscape phones    */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 767px) {
+    /* Hero: bars + arrows stay low, but are easy to tap (>= 44px) */
+    .pp-hero__inner {
+        padding-block: 3.5rem 5.25rem;
+    }
+
+    .pp-hero__controls {
+        inset-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+        bottom: 0.5rem;
+    }
+
+    .pp-hero__dot {
+        width: 2.25rem;
+        height: 2.75rem;
+        padding: 1.3rem 0;
+    }
+
+    .pp-hero .home-hero__nav-btn {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    /* Experience cards: portrait, but never taller than the screen */
+    .pp-exp-card__media {
+        max-height: min(34rem, 78svh);
+    }
+
+    /* Journey cards: full-width, thumb-friendly button */
+    .pp-icard__cta {
+        justify-self: stretch;
+        min-height: 2.75rem;
+    }
+
+    .pp-itineraries .pp-arrow,
+    .pp-experiences .pp-arrow {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+
+/* Landscape phones: keep cards within the visible height */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+    .pp-exp-card__media {
+        aspect-ratio: 16 / 9;
+        max-height: 80svh;
     }
 }

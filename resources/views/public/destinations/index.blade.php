@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Destinations | Pearl Pulse Safaris')
-@section('meta_description', 'Explore Uganda, Rwanda, Kenya, and Tanzania — parks and places we know from the ground.')
+@section('meta_description', 'Explore Uganda, Rwanda, Kenya and Tanzania — the national parks, forests and wild places we know from the ground and build private safari journeys around.')
 
 @section('content')
 <section class="bg-beige pt-16 pb-12 lg:pt-20">
@@ -15,7 +15,7 @@
     <div class="mx-auto max-w-7xl px-5 lg:px-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 reveal-stagger">
         @foreach($countries as $country)
             <div class="lift-card">
-                <x-country-card :country="$country" />
+                <x-country-card :country="$country" :level="2" />
             </div>
         @endforeach
     </div>

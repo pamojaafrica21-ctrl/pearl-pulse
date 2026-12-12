@@ -30,7 +30,7 @@
                     <img src="{{ $guestHero }}" alt="" class="absolute inset-0 h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"></div>
                 @else
-                    <div class="absolute inset-0 bg-gradient-to-br from-forest via-forest-light to-[#3d4f35]"></div>
+                    <div class="absolute inset-0 bg-forest"></div>
                     <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 20% 20%, rgba(232,223,208,0.25), transparent 45%), radial-gradient(circle at 80% 80%, rgba(166,139,75,0.2), transparent 40%);"></div>
                 @endif
                 <div class="relative z-10 w-full px-8 py-10 lg:px-12 lg:py-16">

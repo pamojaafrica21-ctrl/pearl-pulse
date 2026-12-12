@@ -1,4 +1,4 @@
-@props(['experience'])
+@props(['experience', 'level' => 3])
 
 @php $cover = $experience->coverThumbUrl() ?: $experience->coverUrl(); @endphp
 
@@ -7,14 +7,14 @@
         @if($cover)
             <img src="{{ $cover }}" alt="{{ $experience->name }}" loading="lazy" decoding="async">
         @else
-            <div class="aspect-[4/5] bg-gradient-to-br from-forest to-forest-light"></div>
+            <div class="aspect-[4/5] bg-forest"></div>
         @endif
     </div>
     <div class="destination-card-meta">
         <p class="text-[13px] tracking-[0.18em] uppercase text-white/70">Experience</p>
-        <h3 class="font-display text-2xl md:text-3xl text-white mt-1">
+        <h{{ $level }} class="font-display text-2xl md:text-3xl text-white mt-1">
             {{ $experience->name }}
-        </h3>
+        </h{{ $level }}>
         @if($experience->teaser)
             <p class="mt-2 text-sm text-white/80 leading-relaxed line-clamp-2">{{ $experience->teaser }}</p>
         @endif

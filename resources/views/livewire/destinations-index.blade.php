@@ -30,7 +30,7 @@
 
     <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         @forelse($destinations as $destination)
-            <x-destination-card :destination="$destination" />
+            <x-destination-card :destination="$destination" :level="2" />
         @empty
             <p class="col-span-full text-muted">No destinations match your filters.</p>
         @endforelse

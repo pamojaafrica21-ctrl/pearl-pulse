@@ -32,7 +32,7 @@
     <div class="mx-auto max-w-7xl px-5 lg:px-8 pt-4 lg:pt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
         @forelse($stays as $stay)
             <div class="reveal">
-                <x-stay-card :stay="$stay" />
+                <x-stay-card :stay="$stay" :level="2" />
             </div>
         @empty
             <p class="text-muted">Selected stays will appear here soon.</p>

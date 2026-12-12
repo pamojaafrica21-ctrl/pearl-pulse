@@ -2,8 +2,27 @@
 
 @section('title', $article->seoTitle())
 @section('meta_description', \Illuminate\Support\Str::limit($article->seoDescription(), 160))
+@section('og_image', $article->coverUrl() ?: '')
+@section('og_type', 'article')
 
 @section('content')
+<x-schema-breadcrumbs :items="[['label' => 'Insiders', 'href' => route('insiders.index')], ['label' => $article->title]]" />
+@push('head')
+<script type="application/ld+json">
+{!! json_encode(array_filter([
+    '@context' => 'https://schema.org',
+    '@type' => 'Article',
+    'headline' => \Illuminate\Support\Str::limit($article->title, 110, ''),
+    'description' => \Illuminate\Support\Str::limit($article->seoDescription(), 200),
+    'image' => $article->coverUrl() ? url($article->coverUrl()) : null,
+    'datePublished' => optional($article->published_at ?? $article->created_at)->toAtomString(),
+    'dateModified' => optional($article->updated_at)->toAtomString(),
+    'mainEntityOfPage' => url()->current(),
+    'author' => ['@type' => 'Organization', 'name' => config('app.name')],
+    'publisher' => ['@type' => 'Organization', 'name' => config('app.name'), 'url' => url('/')],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+</script>
+@endpush
 <article class="bg-beige pt-16 pb-20">
     <div class="mx-auto max-w-3xl px-5 lg:px-8">
         <p class="text-xs tracking-[0.22em] uppercase text-muted">{{ $article->typeLabel() }}</p>

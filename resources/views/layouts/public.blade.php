@@ -6,8 +6,74 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
-    <title>@yield('title', config('app.name'))</title>
-    <meta name="description" content="@yield('meta_description', 'Private, tailor-made journeys across Uganda, Rwanda, Kenya, and Tanzania with Pearl Pulse Safaris.')">
+    @php
+        // @section('x', 'string') values arrive HTML-escaped; decode once so {{ }} doesn't double-encode.
+        $seoSection = fn (string $name): string => trim(html_entity_decode(strip_tags($__env->yieldContent($name)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $seoTitle = $seoSection('title') ?: config('app.name');
+        $seoDescription = \Illuminate\Support\Str::limit(
+            trim(preg_replace('/\s+/', ' ', $seoSection('meta_description'))) ?: 'Private, tailor-made journeys across Uganda, Rwanda, Kenya, and Tanzania with Pearl Pulse Safaris.',
+            159,
+            '…'
+        );
+        $seoCanonical = $seoSection('canonical') ?: url()->current();
+        $seoRobots = $seoSection('robots') ?: 'index,follow,max-image-preview:large';
+        $seoImage = $seoSection('og_image') ?: asset('images/footer-gorilla.jpg');
+        $seoImage = \Illuminate\Support\Str::startsWith($seoImage, ['http://', 'https://']) ? $seoImage : url($seoImage);
+        $seoType = $seoSection('og_type') ?: 'website';
+        $seoSameAs = collect($siteSocial ?? [])->filter()->values()->all();
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+
+    {{-- Open Graph / Twitter --}}
+    <meta property="og:site_name" content="{{ config('app.name') }}">
+    <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
+    <meta property="og:type" content="{{ $seoType }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+
+    {{-- Site-wide structured data --}}
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            array_filter([
+                '@type' => 'TravelAgency',
+                '@id' => url('/').'#organization',
+                'name' => config('app.name'),
+                'url' => url('/'),
+                'description' => 'Private, tailor-made safari journeys across Uganda, Rwanda, Kenya, and Tanzania.',
+                'image' => $seoImage,
+                'telephone' => $siteContact['phone'] ?? null,
+                'email' => $siteContact['email'] ?? null,
+                'address' => ! empty($siteContact['address']) ? [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => preg_replace('/\s+/', ' ', $siteContact['address']),
+                    'addressCountry' => 'UG',
+                ] : null,
+                'areaServed' => ['Uganda', 'Rwanda', 'Kenya', 'Tanzania'],
+                'sameAs' => $seoSameAs ?: null,
+            ]),
+            [
+                '@type' => 'WebSite',
+                '@id' => url('/').'#website',
+                'url' => url('/'),
+                'name' => config('app.name'),
+                'publisher' => ['@id' => url('/').'#organization'],
+                'inLanguage' => str_replace('_', '-', app()->getLocale()),
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+    </script>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=great-vibes:400|outfit:300,400,500,600&display=swap" rel="stylesheet" />
@@ -121,6 +187,8 @@
     }"
     @keydown.escape.window="closeNav(); closeMobile()"
 >
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:bg-white focus:px-4 focus:py-2 focus:text-charcoal">Skip to main content</a>
+
     <div
         class="sticky top-0 z-50"
         data-site-chrome
@@ -425,7 +493,7 @@
         />
     </div>
 
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
         @yield('content')
     </main>
 

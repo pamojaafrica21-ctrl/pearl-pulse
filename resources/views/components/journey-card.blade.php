@@ -1,6 +1,7 @@
 @props([
     'journey',
     'variant' => 'default',
+    'level' => 3,
 ])
 
 @php
@@ -35,7 +36,7 @@
         </div>
         <div class="pp-jrow__body">
             <p class="pp-jrow__meta">{{ $rowMeta }}</p>
-            <h3 class="pp-jrow__title">{{ $journey->name }}</h3>
+            <h{{ $level }} class="pp-jrow__title">{{ $journey->name }}</h{{ $level }}>
             @if($journey->teaser)
                 <p class="pp-jrow__teaser">{{ $journey->teaser }}</p>
             @endif
@@ -63,7 +64,7 @@
         <div class="journey-card__shade" aria-hidden="true"></div>
         <div class="journey-card__overlay">
             <p class="journey-card__country">{{ $kicker }}</p>
-            <h3 class="journey-card__title">{{ $journey->name }}</h3>
+            <h{{ $level }} class="journey-card__title">{{ $journey->name }}</h{{ $level }}>
             @if($journey->teaser)
                 <p class="journey-card__teaser">{{ $journey->teaser }}</p>
             @endif
@@ -87,7 +88,7 @@
                     <span aria-hidden="true"> · </span>{{ $journey->duration_label }}
                 @endif
             </p>
-            <h3 class="journey-card__title">{{ $journey->name }}</h3>
+            <h{{ $level }} class="journey-card__title">{{ $journey->name }}</h{{ $level }}>
             @if($journey->teaser)
                 <p class="journey-card__teaser">{{ $journey->teaser }}</p>
             @endif

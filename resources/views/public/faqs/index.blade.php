@@ -4,6 +4,21 @@
 @section('meta_description', 'Answers to common questions about permits, timing, inclusions, families, payment, health, and visas for Pearl Pulse journeys.')
 
 @section('content')
+@if($grouped->flatten(1)->isNotEmpty())
+@push('head')
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => $grouped->flatten(1)->map(fn ($f) => [
+        '@type' => 'Question',
+        'name' => $f->question,
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags($f->answer)],
+    ])->values()->all(),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+</script>
+@endpush
+@endif
 <section class="surface surface--beige pt-16 pb-10 lg:pt-20">
     <div class="mx-auto max-w-3xl px-5 lg:px-8 reveal text-center">
         <p class="section-eyebrow">Practical answers</p>

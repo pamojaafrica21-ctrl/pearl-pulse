@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Insiders | Pearl Pulse Safaris')
-@section('meta_description', 'Travel guides, practical notes, and answers from the field — for planning an East African safari.')
+@section('meta_description', 'Travel guides, practical notes and answers from the field — everything you need to plan a private East African safari, written by our Uganda-based specialists.')
 
 @section('content')
 <section class="bg-beige pt-16 pb-16">

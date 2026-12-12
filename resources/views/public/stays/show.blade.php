@@ -2,8 +2,10 @@
 
 @section('title', $stay->seoTitle())
 @section('meta_description', \Illuminate\Support\Str::limit($stay->seoDescription(), 160))
+@section('og_image', $stay->coverUrl() ?: '')
 
 @section('content')
+<x-schema-breadcrumbs :items="[['label' => 'Preferred lodges', 'href' => route('stays.index')], ['label' => $stay->name]]" />
 @php
     $cover = $stay->coverUrl();
     $video = $stay->videoPlaybackUrl();

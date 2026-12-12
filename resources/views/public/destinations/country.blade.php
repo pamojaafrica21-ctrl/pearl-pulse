@@ -2,8 +2,10 @@
 
 @section('title', $country->seoTitle())
 @section('meta_description', \Illuminate\Support\Str::limit($country->seoDescription(), 160))
+@section('og_image', $country->coverUrl() ?: '')
 
 @section('content')
+<x-schema-breadcrumbs :items="[['label' => 'Destinations', 'href' => route('destinations.index')], ['label' => $country->name]]" />
 @php $cover = $country->coverUrl(); @endphp
 <section class="relative min-h-[68svh] flex items-end overflow-hidden bg-forest">
     @if($cover)

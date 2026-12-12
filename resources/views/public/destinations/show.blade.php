@@ -2,8 +2,10 @@
 
 @section('title', $destination->seoTitle())
 @section('meta_description', \Illuminate\Support\Str::limit($destination->seoDescription(), 160))
+@section('og_image', $destination->coverUrl() ?: '')
 
 @section('content')
+<x-schema-breadcrumbs :items="[['label' => 'Destinations', 'href' => route('destinations.index')], ['label' => $country->name, 'href' => route('destinations.country', $country)], ['label' => $destination->name]]" />
 @php
     $cover = $destination->coverUrl();
     $video = $destination->videoPlaybackUrl();

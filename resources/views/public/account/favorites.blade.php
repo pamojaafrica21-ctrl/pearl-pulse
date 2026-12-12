@@ -2,6 +2,7 @@
 
 @section('title', 'Saved journeys | Pearl Pulse Safaris')
 @section('meta_description', 'Your saved Pearl Pulse Safaris journeys.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
 <section class="bg-beige">
@@ -17,7 +18,7 @@
                         @if(!empty($inspireImage))
                             <img src="{{ $inspireImage }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-90">
                         @else
-                            <div class="absolute inset-0 bg-gradient-to-br from-forest via-forest-light to-[#3d4f35]"></div>
+                            <div class="absolute inset-0 bg-forest"></div>
                         @endif
                         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
                         <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">

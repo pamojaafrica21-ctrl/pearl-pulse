@@ -37,7 +37,7 @@
                 <a href="{{ route('admin.newsletter.index') }}" wire:navigate class="block px-3 py-2 rounded-sm {{ request()->routeIs('admin.newsletter.*') ? 'bg-sand/10 text-sand' : 'text-sand/70 hover:text-sand' }}">Newsletter</a>
                 <a href="{{ route('admin.bookings.index') }}" wire:navigate class="block px-3 py-2 rounded-sm {{ request()->routeIs('admin.bookings.*') ? 'bg-sand/10 text-sand' : 'text-sand/70 hover:text-sand' }}">Bookings</a>
                 <a href="{{ route('admin.settings.edit') }}" wire:navigate class="block px-3 py-2 rounded-sm {{ request()->routeIs('admin.settings.*') ? 'bg-sand/10 text-sand' : 'text-sand/70 hover:text-sand' }}">Settings</a>
-                <a href="{{ route('home') }}" class="block px-3 py-2 rounded-sm text-sand/50 hover:text-sand mt-6" target="_blank">View site →</a>
+                <a href="{{ route('home') }}" class="block px-3 py-2 rounded-sm text-sand/50 hover:text-sand mt-6" target="_blank" rel="noopener">View site →</a>
             </nav>
             <div class="px-6 py-6 border-t border-sand/10">
                 <form method="POST" action="{{ route('logout') }}">

@@ -42,7 +42,7 @@
     <div class="mx-auto max-w-7xl px-5 lg:px-8">
         <div class="journeys-grid reveal-stagger">
             @forelse($journeys as $journey)
-                <x-journey-card :journey="$journey" />
+                <x-journey-card :journey="$journey" :level="2" />
             @empty
                 <p class="text-muted col-span-full">
                     Journeys for {{ $country->name }} are being prepared.

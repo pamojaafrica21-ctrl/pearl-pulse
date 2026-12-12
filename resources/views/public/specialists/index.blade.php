@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Specialist journeys | Pearl Pulse Safaris')
-@section('meta_description', 'Family, honeymoon, photography, and wellness journeys designed privately across East Africa.')
+@section('meta_description', 'Family, honeymoon, photography and wellness safaris — specialist private journeys designed around how you want to feel, across Uganda, Rwanda, Kenya and Tanzania.')
 
 @section('content')
 <section class="surface surface--beige pt-16 pb-12 lg:pt-20">

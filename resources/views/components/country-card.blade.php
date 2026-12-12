@@ -1,4 +1,4 @@
-@props(['country', 'overlay' => false])
+@props(['country', 'overlay' => false, 'level' => 3])
 
 @php $cover = $country->coverThumbUrl() ?: $country->coverUrl(); @endphp
 
@@ -10,14 +10,14 @@
         @if($cover)
             <img src="{{ $cover }}" alt="{{ $country->name }}" loading="lazy" decoding="async">
         @else
-            <div class="aspect-[4/5] bg-gradient-to-br from-forest to-forest-light"></div>
+            <div class="aspect-[4/5] bg-forest"></div>
         @endif
     </div>
     <div class="destination-card-meta">
         <p class="text-[13px] tracking-[0.18em] uppercase text-muted">Destination</p>
-        <h3 class="font-display text-2xl md:text-3xl text-charcoal mt-1 group-hover:text-forest transition-colors">
+        <h{{ $level }} class="font-display text-2xl md:text-3xl text-charcoal mt-1 group-hover:text-forest transition-colors">
             {{ $country->name }}
-        </h3>
+        </h{{ $level }}>
         @if($country->teaser)
             <p class="mt-2 text-sm text-muted leading-relaxed line-clamp-2">{{ $country->teaser }}</p>
         @endif

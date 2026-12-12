@@ -2,6 +2,7 @@
 
 @section('title', 'My requests | Pearl Pulse Safaris')
 @section('meta_description', 'Your Journey Finder and planning requests with Pearl Pulse Safaris.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
 <section class="bg-beige">

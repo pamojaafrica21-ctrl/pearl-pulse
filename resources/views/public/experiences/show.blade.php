@@ -2,8 +2,10 @@
 
 @section('title', $experience->seoTitle())
 @section('meta_description', \Illuminate\Support\Str::limit($experience->seoDescription(), 160))
+@section('og_image', $experience->coverUrl() ?: '')
 
 @section('content')
+<x-schema-breadcrumbs :items="[['label' => 'Experiences', 'href' => route('experiences.index')], ['label' => $experience->name]]" />
 @php $cover = $experience->coverUrl(); @endphp
 <section class="relative min-h-[68svh] flex items-end overflow-hidden bg-forest">
     @if($cover)

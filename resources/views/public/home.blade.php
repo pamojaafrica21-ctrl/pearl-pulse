@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', config('app.name').' — Private journeys into Africa’s wild heart')
-@section('meta_description', $heroSlides[0]['tagline'] ?? 'Private safari journeys across East Africa')
+@section('meta_description', 'Private, tailor-made safari journeys across Uganda, Rwanda, Kenya and Tanzania — gorilla trekking, the Great Migration and more, designed by local specialists.')
 
 @section('content')
 @php
@@ -107,7 +107,7 @@
             @elseif(!empty($slide['image_url']))
                 <img
                     src="{{ $slide['image_url'] }}"
-                    alt="{{ $slide['headline'] ?: 'Pearl Pulse Safaris' }}"
+                    alt=""
                     class="absolute inset-0 h-full w-full object-cover scale-105"
                     decoding="async"
                     @if($i === 0) fetchpriority="high" @else loading="lazy" @endif
@@ -118,11 +118,14 @@
     <div class="pp-hero__veil" aria-hidden="true"></div>
 
     <div class="pp-hero__inner">
-        <p class="pp-eyebrow pp-eyebrow--light">{{ $heroEyebrow }}</p>
         <div class="pp-hero__copy">
             @foreach($heroSlides as $i => $slide)
                 <div x-show="index === {{ $i }}" @if($i !== 0) x-cloak @endif>
-                    <h1 class="pp-hero__title">{{ $slide['headline'] ?: "Private journeys into Africa's wild heart" }}</h1>
+                    @if($i === 0)
+                        <h1 class="pp-hero__title">{{ $slide['headline'] ?: "Private journeys into Africa's wild heart" }}</h1>
+                    @else
+                        <p class="pp-hero__title">{{ $slide['headline'] ?: "Private journeys into Africa's wild heart" }}</p>
+                    @endif
                     @if(!empty($slide['tagline']))
                         <p class="pp-hero__tagline">{{ $slide['tagline'] }}</p>
                     @endif
@@ -137,10 +140,6 @@
                             <span :key="index"></span>
                         </div>
                     </div>
-                    <div class="home-hero__nav">
-                        <button type="button" @click="prev()" class="home-hero__nav-btn" aria-label="Previous slide">‹</button>
-                        <button type="button" @click="next()" class="home-hero__nav-btn" aria-label="Next slide">›</button>
-                    </div>
                 </div>
             @elseif($slideCount === 1)
                 <div class="home-hero__meta fade-up" style="animation-delay: 0.28s">
@@ -154,10 +153,16 @@
             <a href="{{ route('journeys.finder') }}" class="pp-btn pp-btn--light">Find your journey</a>
         </div>
         @if($slideCount > 1)
-            <div class="pp-hero__dots" role="tablist" aria-label="Hero slides">
-                @foreach($heroSlides as $i => $slide)
-                    <button type="button" class="pp-hero__dot" :class="{ 'is-active': index === {{ $i }} }" @click="go({{ $i }})" aria-label="Slide {{ $i + 1 }}"></button>
-                @endforeach
+            <div class="pp-hero__controls">
+                <div class="pp-hero__dots" role="tablist" aria-label="Hero slides">
+                    @foreach($heroSlides as $i => $slide)
+                        <button type="button" class="pp-hero__dot" :class="{ 'is-active': index === {{ $i }} }" @click="go({{ $i }})" aria-label="Slide {{ $i + 1 }}"></button>
+                    @endforeach
+                </div>
+                <div class="home-hero__nav">
+                    <button type="button" @click="prev()" class="home-hero__nav-btn" aria-label="Previous slide">‹</button>
+                    <button type="button" @click="next()" class="home-hero__nav-btn" aria-label="Next slide">›</button>
+                </div>
             </div>
         @endif
     </div>
@@ -339,6 +344,7 @@
                                     <p class="pp-icard__route">{{ $cardRoute }}</p>
                                 </div>
                             @endif
+                            <a href="{{ $cardHref }}" class="pp-btn pp-btn--dark pp-btn--small pp-icard__cta" aria-label="View {{ $journey->name }}">View journey</a>
                         </div>
                     </article>
                 @endforeach

@@ -1,4 +1,4 @@
-@props(['destination'])
+@props(['destination', 'level' => 3])
 
 @php
     $cover = $destination->coverThumbUrl() ?: $destination->coverUrl();
@@ -10,16 +10,16 @@
         @if($cover)
             <img src="{{ $cover }}" alt="{{ $destination->name }}" loading="lazy" decoding="async">
         @else
-            <div class="aspect-[4/5] bg-gradient-to-br from-forest to-forest-light"></div>
+            <div class="aspect-[4/5] bg-forest"></div>
         @endif
     </div>
     <div class="destination-card-meta">
         <p class="text-[13px] tracking-[0.18em] uppercase text-white/70">
             {{ $countryName }}@if($destination->region) · {{ $destination->region }}@endif
         </p>
-        <h3 class="font-display text-2xl md:text-3xl text-white mt-1">
+        <h{{ $level }} class="font-display text-2xl md:text-3xl text-white mt-1">
             {{ $destination->name }}
-        </h3>
+        </h{{ $level }}>
         @if($destination->subtitle)
             <p class="mt-1 text-sm text-white/75">{{ $destination->subtitle }}</p>
         @endif

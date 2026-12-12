@@ -2,8 +2,11 @@
 
 @section('title', $journey->seoTitle())
 @section('meta_description', \Illuminate\Support\Str::limit($journey->seoDescription(), 160))
+@section('og_image', $journey->coverUrl() ?: '')
+@section('og_type', 'website')
 
 @section('content')
+<x-schema-breadcrumbs :items="[['label' => 'Journeys', 'href' => route('journeys.index')], ['label' => $journey->name]]" />
 @php
     $cover = $journey->coverUrl();
     $video = $journey->videoPlaybackUrl();
@@ -561,14 +564,18 @@
 
 @push('head')
 <script type="application/ld+json">
-{!! json_encode([
+{!! json_encode(array_filter([
     '@context' => 'https://schema.org',
     '@type' => 'TouristTrip',
     'name' => $journey->name,
-    'description' => $journey->seoDescription(),
+    'url' => url()->current(),
+    'description' => \Illuminate\Support\Str::limit(strip_tags($journey->seoDescription()), 300),
+    'image' => $cover ? (\Illuminate\Support\Str::startsWith($cover, ['http://', 'https://']) ? $cover : url($cover)) : null,
     'touristType' => 'Safari',
+    'inLanguage' => 'en',
+    'provider' => ['@type' => 'TravelAgency', 'name' => config('app.name'), 'url' => url('/')],
     'itinerary' => array_map(fn ($d) => ['@type' => 'TouristDestination', 'name' => $d['title'] ?? ''], $itinerary),
-], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
 </script>
 @endpush
 @endsection

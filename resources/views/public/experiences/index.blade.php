@@ -15,7 +15,7 @@
     <div class="mx-auto max-w-7xl px-5 lg:px-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 reveal-stagger">
         @foreach($experiences as $experience)
             <div class="lift-card">
-                <x-experience-card :experience="$experience" />
+                <x-experience-card :experience="$experience" :level="2" />
             </div>
         @endforeach
     </div>

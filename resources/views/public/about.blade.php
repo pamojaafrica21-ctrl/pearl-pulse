@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', $title.' — '.config('app.name'))
-@section('meta_description', $lead ?: 'Learn about Pearl Pulse Safaris and our approach to East African travel.')
+@section('title', \Illuminate\Support\Str::contains($title, config('app.name')) ? $title : $title.' | '.config('app.name'))
+@section('meta_description', $lead ?: 'Learn about Pearl Pulse Safaris — a Uganda-based team designing private, tailor-made safari journeys across East Africa, shaped around how you want to travel.')
 
 @section('content')
 <div class="pt-16 pb-16 bg-beige">

@@ -89,6 +89,22 @@ Route::middleware('site.public')->group(function () {
         ->name('legal');
 
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+    Route::get('/robots.txt', function () {
+        $lines = [
+            'User-agent: *',
+            'Disallow: /admin',
+            'Disallow: /account',
+            'Disallow: /login',
+            'Disallow: /register',
+            'Disallow: /forgot-password',
+            'Disallow: /reset-password',
+            '',
+            'Sitemap: '.route('sitemap'),
+        ];
+
+        return response(implode("\n", $lines)."\n", 200)->header('Content-Type', 'text/plain');
+    })->name('robots');
 });
 
 Route::post('/logout', function (Logout $logout) {

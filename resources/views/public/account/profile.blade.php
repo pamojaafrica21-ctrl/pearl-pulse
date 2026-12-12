@@ -2,6 +2,7 @@
 
 @section('title', 'Profile | Pearl Pulse Safaris')
 @section('meta_description', 'Manage your Pearl Pulse Safaris account.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
 <section class="bg-beige">
