@@ -16,11 +16,11 @@
 @push('before-footer')
 <section {{ $attributes->merge(['class' => 'page-cta-stage site-closer__cta relative text-sand']) }}>
     <div class="page-cta-stage__media" aria-hidden="true">
-        <img src="{{ $image ?: asset('images/footer-gorilla.jpg') }}" alt="" loading="lazy" decoding="async">
+        <img src="{{ $image ?: asset('images/footer-gorilla.jpg') }}" alt="Mountain gorilla in the forest — private journeys with Pearl Pulse Safaris" loading="lazy" decoding="async">
         <div class="page-cta-stage__veil"></div>
     </div>
     <span class="page-cta-stage__frame" aria-hidden="true"></span>
-    <div class="relative z-10 mx-auto max-w-2xl px-6 py-24 text-center lg:px-8 lg:py-32">
+    <div class="relative z-10 mx-auto max-w-2xl px-6 py-[4.5rem] text-center lg:px-8 lg:py-[6.5rem]">
         <div class="page-cta-stage__ornament" aria-hidden="true"><span></span></div>
         @if($eyebrow)
             <p class="mb-3 text-[13px] uppercase tracking-[0.22em] text-white/80 [text-shadow:0_1px_12px_rgb(0_0_0_/_0.45)]">{{ $eyebrow }}</p>

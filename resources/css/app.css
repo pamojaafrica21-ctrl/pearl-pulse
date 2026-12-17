@@ -246,6 +246,147 @@
         width: min(52rem, 90vw);
     }
 
+    .site-nav-panel--simple {
+        width: min(26rem, 92vw);
+    }
+
+    .site-nav-panel__inner--simple {
+        display: block;
+        overflow-y: auto;
+        padding: 2.75rem 1.35rem 2rem;
+    }
+
+    .site-nav-panel__simple {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+    }
+
+    .site-nav-panel__primary {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .site-nav-panel__primary-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.7rem 0.15rem;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        font-family: var(--font-display), Georgia, serif;
+        font-size: 1.85rem;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+        color: var(--color-charcoal);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .site-nav-panel__primary-link:hover,
+    .site-nav-panel__primary-link:focus-visible,
+    .site-nav-panel__primary-link.is-active {
+        color: var(--color-forest);
+        outline: none;
+    }
+
+    .site-nav-panel__primary-link--toggle .site-nav-panel__chevron {
+        margin-left: auto;
+        font-size: 1.25rem;
+        color: rgb(28 27 31 / 0.4);
+        transition: transform 0.2s ease;
+    }
+
+    .site-nav-panel__primary-link--toggle.is-active .site-nav-panel__chevron {
+        transform: rotate(90deg);
+    }
+
+    .site-nav-panel__group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding-top: 0.35rem;
+        border-top: 1px solid rgb(28 27 31 / 0.08);
+    }
+
+    .site-nav-panel__group-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.85rem 0.15rem;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--color-charcoal);
+        cursor: pointer;
+    }
+
+    .site-nav-panel__group-toggle.is-active,
+    .site-nav-panel__group-toggle:hover {
+        color: var(--color-forest);
+    }
+
+    .site-nav-panel__group-toggle .site-nav-panel__chevron {
+        font-size: 1rem;
+        color: rgb(28 27 31 / 0.4);
+        transition: transform 0.2s ease;
+    }
+
+    .site-nav-panel__group-toggle.is-active .site-nav-panel__chevron {
+        transform: rotate(90deg);
+    }
+
+    .site-nav-panel__drop {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        padding: 0.15rem 0 0.55rem 0.15rem;
+    }
+
+    .site-nav-panel__drop-link {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.55rem 0.15rem;
+        font-size: 0.92rem;
+        color: rgb(28 27 31 / 0.86);
+        text-decoration: none;
+    }
+
+    .site-nav-panel__drop-link:hover,
+    .site-nav-panel__drop-link:focus-visible {
+        color: var(--color-forest);
+        outline: none;
+    }
+
+    .nav-icon {
+        display: inline-flex;
+        width: 1.15rem;
+        height: 1.15rem;
+        flex-shrink: 0;
+        color: currentColor;
+        opacity: 0.72;
+    }
+
+    .nav-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    .site-nav-panel__primary-link .nav-icon {
+        width: 1.35rem;
+        height: 1.35rem;
+    }
+
     .site-nav-panel__close {
         position: absolute;
         top: 0.65rem;
@@ -2162,6 +2303,28 @@
         font-size: 1.65rem;
         line-height: 1.15;
         letter-spacing: 0.01em;
+        text-decoration: none;
+    }
+
+    .mobile-drawer__primary-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    .mobile-drawer__icon-link {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.6rem 0.15rem;
+        font-size: 0.92rem;
+        color: var(--color-charcoal);
+        text-decoration: none;
+    }
+
+    .mobile-drawer__icon-link:hover,
+    .mobile-drawer__icon-link:focus-visible {
+        color: var(--color-forest);
     }
 
     .mobile-drawer__row {

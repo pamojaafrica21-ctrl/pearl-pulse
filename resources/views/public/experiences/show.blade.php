@@ -30,7 +30,7 @@
         </div>
         <div class="split-editorial__still">
             @if($cover)
-                <img src="{{ $cover }}" alt="" loading="lazy" decoding="async">
+                <img src="{{ $cover }}" alt="{{ $experience->name }} experience in East Africa" loading="lazy" decoding="async">
             @endif
         </div>
     </div>

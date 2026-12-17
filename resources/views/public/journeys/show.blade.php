@@ -386,7 +386,7 @@
                             @if($sideImages !== [])
                                 <div class="pp-day__thumbs">
                                     @foreach($sideImages as $imageUrl)
-                                        <div class="pp-day__thumb"><img src="{{ $imageUrl }}" alt="" loading="lazy" decoding="async"></div>
+                                        <div class="pp-day__thumb"><img src="{{ $imageUrl }}" alt="{{ $journey->name }} — day photo" loading="lazy" decoding="async"></div>
                                     @endforeach
                                 </div>
                             @endif
@@ -453,7 +453,7 @@
         <button type="button" class="pp-lightbox__nav pp-lightbox__nav--prev" @click="step(-1)" aria-label="Previous">&lsaquo;</button>
         <button type="button" class="pp-lightbox__nav pp-lightbox__nav--next" @click="step(1)" aria-label="Next">&rsaquo;</button>
         <template x-if="lightbox && lightbox.type === 'photo'">
-            <img :src="lightbox.url" alt="">
+            <img :src="lightbox.url" alt="{{ $journey->name }} photo gallery image">
         </template>
         <template x-if="lightbox && lightbox.type === 'video' && lightbox.embed">
             <iframe :src="lightbox.embed" class="pp-lightbox__frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>

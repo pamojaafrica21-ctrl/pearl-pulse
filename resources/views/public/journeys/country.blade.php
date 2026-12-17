@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $country->name.' journeys | Pearl Pulse Safaris')
-@section('meta_description', $country->teaser ?: 'Private '.$country->name.' safari journeys.')
+@section('meta_description', $country->teaser ?: 'Explore private, tailor-made '.$country->name.' safari journeys with Pearl Pulse Safaris — itineraries, seasons, camps and local guides.')
 
 @section('content')
 @php

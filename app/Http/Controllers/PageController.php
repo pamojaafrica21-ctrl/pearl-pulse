@@ -70,10 +70,40 @@ class PageController extends Controller
         return view('public.how-it-works');
     }
 
+    public function visasHealth(): View
+    {
+        return $this->cmsPage('visas-health', 'Practical information');
+    }
+
+    public function bestTime(): View
+    {
+        return $this->cmsPage('best-time-to-visit', 'Practical information');
+    }
+
+    public function packingList(): View
+    {
+        return $this->cmsPage('packing-list', 'Practical information');
+    }
+
+    public function consultation(): View
+    {
+        return $this->cmsPage('book-consultation', 'Contact');
+    }
+
     public function legal(string $page): View
     {
         $page = Page::query()->where('slug', $page)->published()->firstOrFail();
 
         return view('public.legal', compact('page'));
+    }
+
+    protected function cmsPage(string $slug, string $eyebrow): View
+    {
+        $page = Page::query()->where('slug', $slug)->published()->firstOrFail();
+
+        return view('public.cms-page', [
+            'page' => $page,
+            'eyebrow' => $eyebrow,
+        ]);
     }
 }

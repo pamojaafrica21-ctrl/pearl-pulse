@@ -28,7 +28,7 @@
                     aria-label="View Instagram post{{ $item->caption ? ': '.\Illuminate\Support\Str::limit($item->caption, 60) : '' }}"
                 >
                     @if($item->coverUrl())
-                        <img src="{{ $item->coverUrl() }}" alt="" loading="lazy" decoding="async" class="true-pulse-feed__img">
+                        <img src="{{ $item->coverUrl() }}" alt="{{ $item->caption ? \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', $item->caption), 110) : 'Guest moment from a Pearl Pulse Safaris journey, shared on Instagram' }}" loading="lazy" decoding="async" class="true-pulse-feed__img">
                     @else
                         <span class="true-pulse-feed__placeholder"></span>
                     @endif
@@ -100,7 +100,7 @@
                             src="{{ $selected->media_url }}"
                         ></video>
                     @elseif($selected->coverUrl())
-                        <img src="{{ $selected->coverUrl() }}" alt="" class="true-pulse-viewer__image">
+                        <img src="{{ $selected->coverUrl() }}" alt="{{ $selected->caption ? \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', $selected->caption), 110) : 'Guest moment from a Pearl Pulse Safaris journey, shared on Instagram' }}" class="true-pulse-viewer__image">
                     @endif
                 </div>
 

@@ -14,7 +14,7 @@
         @if($youtubePoster || $image)
             <img
                 src="{{ $image ?: $youtubePoster }}"
-                alt=""
+                alt="{{ $alt ?: 'Pearl Pulse Safaris private safari' }}"
                 class="absolute inset-0 h-full w-full object-cover"
             >
         @endif

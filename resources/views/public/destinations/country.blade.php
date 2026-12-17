@@ -29,7 +29,7 @@
         </div>
         <div class="split-editorial__still">
             @if($cover)
-                <img src="{{ $cover }}" alt="" loading="lazy" decoding="async">
+                <img src="{{ $cover }}" alt="{{ $country->name }} safari landscape" loading="lazy" decoding="async">
             @endif
         </div>
     </div>

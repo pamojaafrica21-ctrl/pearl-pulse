@@ -75,7 +75,12 @@ Route::middleware('site.public')->group(function () {
 
     Route::get('/plan-your-journey', [PageController::class, 'plan'])->name('plan');
     Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+    Route::get('/contact/consultation', [PageController::class, 'consultation'])->name('contact.consultation');
     Route::get('/how-it-works', [PageController::class, 'howItWorks'])->name('how-it-works');
+
+    Route::get('/practical/visas-health', [PageController::class, 'visasHealth'])->name('practical.visas-health');
+    Route::get('/practical/best-time', [PageController::class, 'bestTime'])->name('practical.best-time');
+    Route::get('/practical/packing-list', [PageController::class, 'packingList'])->name('practical.packing');
 
     Route::get('/about', [PageController::class, 'about'])->name('about');
     Route::get('/about/our-people', [PageController::class, 'people'])->name('our-people');

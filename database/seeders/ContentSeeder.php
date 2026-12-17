@@ -953,6 +953,49 @@ class ContentSeeder extends Seeder
                 '<h2>Updates</h2>'.
                 '<p>We may update this policy when our tools or practices change. The date on this page shows the latest revision.</p>',
             ],
+            [
+                'visas-health',
+                'Visas & Health',
+                '<p>Entry rules, vaccinations, and health practicalities vary by nationality and by country within East Africa. This page is a starting outline — we confirm the current picture in your proposal.</p>'.
+                '<h2>Visas</h2>'.
+                '<p>Uganda, Rwanda, Kenya, and Tanzania each have their own entry systems. Many travellers use e-visas or visas on arrival; requirements depend on your passport. We share guidance for your route once dates are clear.</p>'.
+                '<h2>Health</h2>'.
+                '<p>Speak with a travel clinic about malaria prophylaxis, routine vaccinations, and any yellow fever certificate your itinerary may need. We are not a medical authority — your clinician’s advice comes first.</p>'.
+                '<h2>On the ground</h2>'.
+                '<p>We brief you on water, altitude where relevant, and how we support guests if someone feels unwell during the journey.</p>',
+            ],
+            [
+                'best-time-to-visit',
+                'Best Time to Visit',
+                '<p>East Africa has seasons, not a single “best month.” The right window depends on gorillas, migration, beaches, and how you want the weather to feel.</p>'.
+                '<h2>Dry seasons</h2>'.
+                '<p>Typically June–September and December–February favour clearer roads, concentrated wildlife on the plains, and popular trekking windows. These months book early for permits and camps.</p>'.
+                '<h2>Green seasons</h2>'.
+                '<p>Shoulder and wetter months can mean fewer vehicles, lush landscapes, and strong birding — with more flexible rates in some areas. We will be honest when rain would blunt a plan.</p>'.
+                '<h2>How we advise</h2>'.
+                '<p>Tell us your must-sees and your flexibility. We match parks and pacing to the calendar rather than forcing a catalogue month.</p>',
+            ],
+            [
+                'packing-list',
+                'Packing List',
+                '<p>Pack light, layered, and muted. Laundry is available at most lodges; soft bags are kinder on light aircraft and lodge transfers.</p>'.
+                '<h2>Clothing</h2>'.
+                '<ul><li>Neutral long sleeves and trousers for sun and insects</li><li>A warm layer for early drives and highland evenings</li><li>Rain shell in green season</li><li>Comfortable closed shoes; sturdy soles for forest treks</li></ul>'.
+                '<h2>Essentials</h2>'.
+                '<ul><li>Malaria prophylaxis as prescribed, personal medicines, insect repellent</li><li>Sun hat, sunscreen, sunglasses</li><li>Power bank and the right plug adapters</li><li>Binoculars if you have them; we carry a pair in the vehicle too</li></ul>'.
+                '<h2>What to leave</h2>'.
+                '<p>Hard suitcases when flying light aircraft, bright colours for game drives, and unnecessary valuables. We send a tailored list with your final documents.</p>',
+            ],
+            [
+                'book-consultation',
+                'Book a consultation',
+                '<p>A short conversation is often the fastest way to see whether a private journey is the right fit — dates, travellers, pace, and the feeling you want from the trip.</p>'.
+                '<h2>What to expect</h2>'.
+                '<p>We listen first, then outline sensible country combinations, seasons, and a rough shape of nights. No hard sell — if a route will not work, we say so.</p>'.
+                '<h2>How to book a slot</h2>'.
+                '<p>Use the enquiry form on our Contact page, email us, or call. Mention “consultation” and a few preferred times (with your time zone). We will confirm a call or video meeting.</p>'.
+                '<p><a href="/contact">Speak to a specialist →</a></p>',
+            ],
         ];
 
         foreach ($pages as $i => [$slug, $title, $content]) {

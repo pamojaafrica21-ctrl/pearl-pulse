@@ -69,7 +69,7 @@
                     @if($youtubePoster)
                         <img
                             src="{{ $youtubePoster }}"
-                            alt=""
+                            alt="{{ $slide['headline'] ?: ($slide['label'] ?: 'Pearl Pulse Safaris private safari') }}"
                             class="absolute inset-0 h-full w-full object-cover scale-105"
                             decoding="async"
                             @if($i === 0) fetchpriority="high" @else loading="lazy" @endif
@@ -107,7 +107,7 @@
             @elseif(!empty($slide['image_url']))
                 <img
                     src="{{ $slide['image_url'] }}"
-                    alt=""
+                    alt="{{ $slide['headline'] ?: ($slide['label'] ?: 'Pearl Pulse Safaris private safari') }}"
                     class="absolute inset-0 h-full w-full object-cover scale-105"
                     decoding="async"
                     @if($i === 0) fetchpriority="high" @else loading="lazy" @endif
@@ -119,13 +119,11 @@
 
     <div class="pp-hero__inner">
         <div class="pp-hero__copy">
+            {{-- One stable H1 for the page; slide titles below are presentational so the H1 never changes with the carousel. --}}
+            <h1 class="sr-only">Pearl Pulse Safaris — private safari journeys across Uganda, Rwanda, Kenya and Tanzania</h1>
             @foreach($heroSlides as $i => $slide)
                 <div x-show="index === {{ $i }}" @if($i !== 0) x-cloak @endif>
-                    @if($i === 0)
-                        <h1 class="pp-hero__title">{{ $slide['headline'] ?: "Private journeys into Africa's wild heart" }}</h1>
-                    @else
-                        <p class="pp-hero__title">{{ $slide['headline'] ?: "Private journeys into Africa's wild heart" }}</p>
-                    @endif
+                    <p class="pp-hero__title">{{ $slide['headline'] ?: "Private journeys into Africa's wild heart" }}</p>
                     @if(!empty($slide['tagline']))
                         <p class="pp-hero__tagline">{{ $slide['tagline'] }}</p>
                     @endif
@@ -190,7 +188,7 @@
         </div>
         <figure class="pp-intro__media">
             @if($homeIntroImage)
-                <img src="{{ $homeIntroImage }}" alt="" loading="lazy" decoding="async">
+                <img src="{{ $homeIntroImage }}" alt="Pearl Pulse Safaris guide with guests on a private safari in East Africa" loading="lazy" decoding="async">
             @endif
         </figure>
     </div>
@@ -259,7 +257,7 @@
                     @click="active = '{{ $panel['key'] }}'"
                 >
                     @if(!empty($panel['image']))
-                        <img src="{{ $panel['image'] }}" alt="" loading="lazy" decoding="async">
+                        <img src="{{ $panel['image'] }}" alt="{{ $panel['label'] }} safari landscape" loading="lazy" decoding="async">
                     @endif
                     <div class="pp-dest__shade" aria-hidden="true"></div>
                     <div class="pp-dest__copy">
@@ -382,7 +380,7 @@
                     <article class="pp-tile pp-tile--tone-{{ ($index % 4) + 1 }}" data-card-scroller-item>
                         <div class="pp-tile__media">
                             @if($tileImage)
-                                <img src="{{ $tileImage }}" alt="" loading="lazy" decoding="async">
+                                <img src="{{ $tileImage }}" alt="{{ $pillar['title'] }} — Pearl Pulse Safaris" loading="lazy" decoding="async">
                             @endif
                         </div>
                         <div class="pp-tile__body">
@@ -487,7 +485,7 @@
                 <a href="{{ route('specialist.show', $specialist) }}" class="pp-spanel">
                     <div class="pp-spanel__media" aria-hidden="true">
                         @if($specialist->coverUrl())
-                            <img src="{{ $specialist->coverThumbUrl() ?: $specialist->coverUrl() }}" alt="" loading="lazy" decoding="async">
+                            <img src="{{ $specialist->coverThumbUrl() ?: $specialist->coverUrl() }}" alt="{{ $specialist->name }} — specialist journeys" loading="lazy" decoding="async">
                         @endif
                     </div>
                     <div class="pp-spanel__veil" aria-hidden="true"></div>
@@ -542,7 +540,7 @@
 <section class="pp-band">
     @if($reasonImage)
         <div class="pp-band__media" aria-hidden="true">
-            <img src="{{ $reasonImage }}" alt="" loading="lazy" decoding="async">
+            <img src="{{ $reasonImage }}" alt="Conservation and community work supported by Pearl Pulse Safaris" loading="lazy" decoding="async">
         </div>
     @endif
     <div class="pp-band__veil" aria-hidden="true"></div>
@@ -628,7 +626,7 @@
                 </div>
             @endforeach
         </div>
-        <div class="pp-center reveal" style="margin-top:2.5rem">
+        <div class="pp-center pp-faqs__cta reveal">
             <a href="{{ route('faqs.index') }}" class="pp-btn pp-btn--dark">View all FAQs</a>
         </div>
     </div>

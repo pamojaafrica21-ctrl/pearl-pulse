@@ -6,7 +6,7 @@
 @section('content')
 <section class="relative min-h-[55svh] flex items-end overflow-hidden bg-forest">
     @if(!empty($heroImage))
-        <img src="{{ $heroImage }}" alt="" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high">
+        <img src="{{ $heroImage }}" alt="Conservation and community work supported by Pearl Pulse Safaris" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high">
     @endif
     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
     <div class="relative z-10 mx-auto w-full max-w-7xl px-5 lg:px-8 pb-14 pt-28 reveal">

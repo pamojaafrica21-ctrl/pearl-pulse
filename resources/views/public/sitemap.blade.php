@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    @foreach(['/', '/journeys', '/journeys/finder', '/destinations', '/experiences', '/specialist', '/reviews', '/faqs', '/how-it-works', '/true-pulse', '/insiders', '/plan-your-journey', '/contact', '/about', '/about/our-people', '/about/travel-with-a-reason', '/stays'] as $path)
+    @foreach(['/', '/journeys', '/journeys/finder', '/destinations', '/experiences', '/specialist', '/reviews', '/faqs', '/how-it-works', '/true-pulse', '/insiders', '/plan-your-journey', '/contact', '/contact/consultation', '/about', '/about/our-people', '/about/travel-with-a-reason', '/stays', '/practical/visas-health', '/practical/best-time', '/practical/packing-list'] as $path)
     <url>
         <loc>{{ url($path) }}</loc>
         <changefreq>weekly</changefreq>
@@ -71,8 +71,18 @@
     </url>
     @endforeach
     @foreach($pages as $page)
+    @php
+        $pageLoc = match ($page->slug) {
+            'privacy', 'terms', 'cancellation', 'cookies' => route('legal', $page->slug),
+            'visas-health' => route('practical.visas-health'),
+            'best-time-to-visit' => route('practical.best-time'),
+            'packing-list' => route('practical.packing'),
+            'book-consultation' => route('contact.consultation'),
+            default => url('/'.$page->slug),
+        };
+    @endphp
     <url>
-        <loc>{{ route('legal', $page->slug) }}</loc>
+        <loc>{{ $pageLoc }}</loc>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>

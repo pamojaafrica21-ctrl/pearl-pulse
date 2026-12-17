@@ -10,11 +10,22 @@
         // @section('x', 'string') values arrive HTML-escaped; decode once so {{ }} doesn't double-encode.
         $seoSection = fn (string $name): string => trim(html_entity_decode(strip_tags($__env->yieldContent($name)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $seoTitle = $seoSection('title') ?: config('app.name');
-        $seoDescription = \Illuminate\Support\Str::limit(
-            trim(preg_replace('/\s+/', ' ', $seoSection('meta_description'))) ?: 'Private, tailor-made journeys across Uganda, Rwanda, Kenya, and Tanzania with Pearl Pulse Safaris.',
-            159,
-            '…'
-        );
+        $seoDescriptionRaw = trim(preg_replace('/\s+/', ' ', $seoSection('meta_description')));
+        $seoDescriptionRaw = $seoDescriptionRaw ?: 'Private, tailor-made journeys across Uganda, Rwanda, Kenya, and Tanzania with Pearl Pulse Safaris.';
+        // Search snippets work best at roughly 110–160 characters; extend very short descriptions with the brand line.
+        if (mb_strlen($seoDescriptionRaw) < 110) {
+            foreach ([
+                ' Private, tailor-made safaris with Pearl Pulse Safaris in East Africa.',
+                ' Tailor-made safaris with Pearl Pulse Safaris.',
+            ] as $suffix) {
+                $candidate = rtrim($seoDescriptionRaw, ' .') . '.' . $suffix;
+                if (mb_strlen($candidate) <= 159) {
+                    $seoDescriptionRaw = $candidate;
+                    break;
+                }
+            }
+        }
+        $seoDescription = \Illuminate\Support\Str::limit($seoDescriptionRaw, 159, '…', true);
         $seoCanonical = $seoSection('canonical') ?: url()->current();
         $seoRobots = $seoSection('robots') ?: 'index,follow,max-image-preview:large';
         $seoImage = $seoSection('og_image') ?: asset('images/footer-gorilla.jpg');
@@ -90,63 +101,38 @@
         footerOpen: null,
         navOpen: false,
         navSection: null,
-        navFocus: null,
-        itemFocus: null,
-        countryFocus: null,
-        experienceFocus: null,
-        aboutFocus: null,
-        mobileCountry: null,
-        openNav(section) {
-            if (this.navOpen && this.navSection === section) {
-                if (this.navFocus !== null) {
-                    this.navFocus = null;
-                    this.itemFocus = null;
-                    return;
-                }
+        openNav(section = null) {
+            if (this.navOpen && section && this.navSection === section) {
+                this.navSection = null;
+                return;
+            }
+            if (this.navOpen && section === null) {
                 this.closeNav();
                 return;
             }
             this.navSection = section;
-            this.navFocus = null;
-            this.itemFocus = null;
             this.navOpen = true;
             this.closeMobile();
         },
         setSection(section) {
-            this.navSection = section;
-            this.navFocus = null;
-            this.itemFocus = null;
-        },
-        selectNavItem(id) {
-            this.navFocus = id;
-            this.itemFocus = null;
-            if (this.navSection === 'experiences') {
-                this.experienceFocus = id;
-            } else if (this.navSection === 'about') {
-                this.aboutFocus = id;
-            } else {
-                this.countryFocus = id;
+            this.navSection = this.navSection === section ? null : section;
+            if (!this.navOpen) {
+                this.navOpen = true;
             }
-        },
-        hoverLeaf(id) {
-            this.itemFocus = id;
         },
         closeNav() {
             this.navOpen = false;
-            this.navFocus = null;
-            this.itemFocus = null;
+            this.navSection = null;
         },
         openMobile() {
             this.closeNav();
             this.mobileOpen = true;
             this.mobilePanel = null;
-            this.mobileCountry = null;
             document.documentElement.classList.add('overflow-hidden');
         },
         closeMobile() {
             this.mobileOpen = false;
             this.mobilePanel = null;
-            this.mobileCountry = null;
             document.documentElement.classList.remove('overflow-hidden');
         },
         toggleMobile() {
@@ -158,16 +144,8 @@
         },
         openMobilePanel(panel) {
             this.mobilePanel = panel;
-            this.mobileCountry = null;
-        },
-        openMobileCountry(id) {
-            this.mobileCountry = id;
         },
         backMobilePanel() {
-            if (this.mobileCountry !== null) {
-                this.mobileCountry = null;
-                return;
-            }
             this.mobilePanel = null;
         },
         toggleMenu() {
@@ -175,7 +153,7 @@
                 if (this.navOpen) {
                     this.closeNav();
                 } else {
-                    this.openNav('destinations');
+                    this.openNav();
                 }
                 return;
             }
@@ -243,8 +221,8 @@
 
             <div class="flex items-center justify-end gap-4 justify-self-end">
                 <a href="{{ route('plan') }}" class="btn-primary site-header__plan whitespace-nowrap" @click="closeNav(); closeMobile()">
-                    <span class="sm:hidden">Plan</span>
-                    <span class="hidden sm:inline">Plan your journey</span>
+                    <span class="sm:hidden">Inquire</span>
+                    <span class="hidden sm:inline">Send an Inquiry</span>
                 </a>
             </div>
         </div>
@@ -281,38 +259,47 @@
             {{-- Root --}}
             <div class="mobile-drawer__level" x-show="!mobilePanel" x-transition.opacity>
                 <nav class="mobile-drawer__primary" aria-label="Mobile primary">
-                    <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('destinations')">
-                        <span>Destinations</span>
-                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
-                    </button>
-                    <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('journeys')">
-                        <span>Journeys</span>
-                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
-                    </button>
-                    <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('experiences')">
-                        <span>Experiences</span>
+                    @foreach(($navPrimary ?? []) as $item)
+                        <a href="{{ $item['href'] }}" class="mobile-drawer__primary-item" @click="closeMobile()">
+                            <span class="mobile-drawer__primary-label">
+                                <x-nav-icon :name="$item['icon'] ?? 'circle'" />
+                                <span>{{ $item['label'] }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                    <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('about')">
+                        <span class="mobile-drawer__primary-label">
+                            <x-nav-icon name="book" />
+                            <span>About</span>
+                        </span>
                         <span class="mobile-drawer__chevron" aria-hidden="true"></span>
                     </button>
                 </nav>
 
                 <div class="mobile-drawer__section">
-                    <p class="mobile-drawer__eyebrow">Popular</p>
-                    <a href="{{ route('journeys.finder') }}" class="mobile-drawer__text-link" @click="closeMobile()">Journey Finder</a>
-                    <a href="{{ route('how-it-works') }}" class="mobile-drawer__text-link" @click="closeMobile()">How it works</a>
-                    <a href="{{ route('specialist.index') }}" class="mobile-drawer__text-link" @click="closeMobile()">Specialist journeys</a>
-                    <a href="{{ route('true-pulse') }}" class="mobile-drawer__text-link" @click="closeMobile()">True Pulse</a>
-                    <a href="{{ route('insiders.index') }}" class="mobile-drawer__text-link" @click="closeMobile()">Insiders</a>
-                    <a href="{{ route('faqs.index') }}" class="mobile-drawer__text-link" @click="closeMobile()">FAQs</a>
-                    <a href="{{ route('stays.index') }}" class="mobile-drawer__text-link" @click="closeMobile()">Preferred lodges</a>
-                    <a href="{{ route('reviews.index') }}" class="mobile-drawer__text-link" @click="closeMobile()">Guest stories</a>
-                    <a href="{{ route('contact') }}" class="mobile-drawer__text-link" @click="closeMobile()">Speak to a specialist</a>
-                    <a href="{{ route('legal', 'privacy') }}" class="mobile-drawer__text-link" @click="closeMobile()">Privacy &amp; terms</a>
-                    <a href="{{ route('plan') }}" class="mobile-drawer__text-link" @click="closeMobile()">Plan your journey</a>
+                    <p class="mobile-drawer__eyebrow">For You</p>
+                    @foreach(($navForYou ?? []) as $item)
+                        <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
+                            <span>{{ $item['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+
+                <div class="mobile-drawer__section">
+                    <button type="button" class="mobile-drawer__row" @click="openMobilePanel('practical')">
+                        <span>Practical Information</span>
+                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="mobile-drawer__row" @click="openMobilePanel('contact')">
+                        <span>Contact</span>
+                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
+                    </button>
                 </div>
 
                 @if(!empty($reviewLinks['google'] ?? null) || !empty($reviewLinks['tripadvisor'] ?? null))
                     <div class="mobile-drawer__section">
-                        <p class="mobile-drawer__eyebrow">Leave a review</p>
+                        <p class="mobile-drawer__eyebrow">Reviews</p>
                         <x-review-platform-links
                             :links="$reviewLinks ?? []"
                             :show-lead="false"
@@ -322,10 +309,6 @@
                 @endif
 
                 <div class="mobile-drawer__section">
-                    <button type="button" class="mobile-drawer__row" @click="openMobilePanel('about')">
-                        <span>About</span>
-                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
-                    </button>
                     @auth
                         @unless(auth()->user()->isAdmin())
                             <a href="{{ route('account.favorites') }}" class="mobile-drawer__text-link" @click="closeMobile()">My journeys</a>
@@ -336,139 +319,50 @@
                         <a href="{{ route('login') }}" class="mobile-drawer__text-link" @click="closeMobile()">Sign in</a>
                         <a href="{{ route('register') }}" class="mobile-drawer__text-link" @click="closeMobile()">Register</a>
                     @endauth
-                    @if($siteContact['phone'] ?? null)
-                        <a href="tel:{{ preg_replace('/\s+/', '', $siteContact['phone']) }}" class="mobile-drawer__text-link">{{ $siteContact['phone'] }}</a>
-                    @endif
                 </div>
             </div>
 
-            {{-- Destinations --}}
-            <div class="mobile-drawer__level" x-show="mobilePanel === 'destinations' && mobileCountry === null" x-cloak x-transition.opacity>
-                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
-                    <span>Destinations</span>
-                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
-                </button>
-                @if($navCountries->isNotEmpty())
-                    <div class="mobile-nav__grid">
-                        @foreach($navCountries as $country)
-                            <button type="button" class="mobile-nav__card" @click="openMobileCountry({{ $country['id'] }})">
-                                @if(!empty($country['image']) || !empty($country['image_full']))
-                                    <img src="{{ $country['image'] ?: $country['image_full'] }}" alt="" loading="lazy" decoding="async">
-                                @else
-                                    <span class="mobile-nav__card-fallback" aria-hidden="true"></span>
-                                @endif
-                                <span class="mobile-nav__card-label">{{ $country['name'] }}</span>
-                            </button>
-                        @endforeach
-                    </div>
-                @endif
-                <a href="{{ route('destinations.index') }}" class="mobile-nav__all" @click="closeMobile()">All destinations</a>
-            </div>
-
-            @foreach($navCountries as $country)
-                <div class="mobile-drawer__level" x-show="mobilePanel === 'destinations' && mobileCountry === {{ $country['id'] }}" x-cloak x-transition.opacity>
-                    <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
-                        <span>{{ $country['name'] }}</span>
-                        <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
-                    </button>
-                    <div class="mobile-nav__leaf-list">
-                        @forelse($country['destinations'] as $destination)
-                            <a href="{{ $destination['url'] }}" class="mobile-nav__leaf" @click="closeMobile()">
-                                @if(!empty($destination['image']) || !empty($destination['image_full']) || !empty($country['image']))
-                                    <img src="{{ $destination['image'] ?? ($destination['image_full'] ?? $country['image']) }}" alt="" loading="lazy" decoding="async">
-                                @else
-                                    <span class="mobile-nav__leaf-fallback" aria-hidden="true"></span>
-                                @endif
-                                <span>{{ $destination['name'] }}</span>
-                            </a>
-                        @empty
-                            <p class="mobile-drawer__text-link">Destinations coming soon.</p>
-                        @endforelse
-                    </div>
-                    <a href="{{ $country['destinations_url'] }}" class="mobile-nav__all" @click="closeMobile()">All {{ $country['name'] }} destinations</a>
-                </div>
-            @endforeach
-
-            {{-- Journeys --}}
-            <div class="mobile-drawer__level" x-show="mobilePanel === 'journeys' && mobileCountry === null" x-cloak x-transition.opacity>
-                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
-                    <span>Journeys</span>
-                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
-                </button>
-                @if($navCountries->isNotEmpty())
-                    <div class="mobile-nav__grid">
-                        @foreach($navCountries as $country)
-                            <button type="button" class="mobile-nav__card" @click="openMobileCountry({{ $country['id'] }})">
-                                @if(!empty($country['image']) || !empty($country['image_full']))
-                                    <img src="{{ $country['image'] ?: $country['image_full'] }}" alt="" loading="lazy" decoding="async">
-                                @else
-                                    <span class="mobile-nav__card-fallback" aria-hidden="true"></span>
-                                @endif
-                                <span class="mobile-nav__card-label">{{ $country['name'] }}</span>
-                            </button>
-                        @endforeach
-                    </div>
-                @endif
-                <a href="{{ route('journeys.index') }}" class="mobile-nav__all" @click="closeMobile()">All journeys</a>
-                <a href="{{ route('journeys.finder') }}" class="mobile-drawer__text-link mt-3" @click="closeMobile()">Journey Finder</a>
-            </div>
-
-            @foreach($navCountries as $country)
-                <div class="mobile-drawer__level" x-show="mobilePanel === 'journeys' && mobileCountry === {{ $country['id'] }}" x-cloak x-transition.opacity>
-                    <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
-                        <span>{{ $country['name'] }} journeys</span>
-                        <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
-                    </button>
-                    <div class="mobile-nav__leaf-list">
-                        @forelse($country['journeys'] as $journey)
-                            <a href="{{ $journey['url'] }}" class="mobile-nav__leaf" @click="closeMobile()">
-                                @if(!empty($journey['image']) || !empty($country['image']))
-                                    <img src="{{ $journey['image'] ?? $country['image'] }}" alt="" loading="lazy" decoding="async">
-                                @else
-                                    <span class="mobile-nav__leaf-fallback" aria-hidden="true"></span>
-                                @endif
-                                <span>{{ $journey['name'] }}</span>
-                            </a>
-                        @empty
-                            <p class="mobile-drawer__text-link">Journeys coming soon.</p>
-                        @endforelse
-                    </div>
-                    <a href="{{ $country['journeys_url'] }}" class="mobile-nav__all" @click="closeMobile()">All {{ $country['name'] }} journeys</a>
-                </div>
-            @endforeach
-
-            {{-- Experiences --}}
-            <div class="mobile-drawer__level" x-show="mobilePanel === 'experiences'" x-cloak x-transition.opacity>
-                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
-                    <span>Experiences</span>
-                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
-                </button>
-                @if($navExperiences->isNotEmpty())
-                    <div class="mobile-nav__grid">
-                        @foreach($navExperiences as $experience)
-                            <a href="{{ $experience['url'] }}" class="mobile-nav__card" @click="closeMobile()">
-                                @if(!empty($experience['image']) || !empty($experience['image_full']))
-                                    <img src="{{ $experience['image'] ?: $experience['image_full'] }}" alt="" loading="lazy" decoding="async">
-                                @else
-                                    <span class="mobile-nav__card-fallback" aria-hidden="true"></span>
-                                @endif
-                                <span class="mobile-nav__card-label">{{ $experience['name'] }}</span>
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
-                <a href="{{ route('experiences.index') }}" class="mobile-nav__all" @click="closeMobile()">All experiences</a>
-            </div>
-
-            {{-- About --}}
             <div class="mobile-drawer__level" x-show="mobilePanel === 'about'" x-cloak x-transition.opacity>
                 <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
                     <span>About</span>
                     <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
                 </button>
                 <div class="mobile-drawer__section !border-0 !pt-0">
-                    @foreach($navAboutItems as $item)
-                        <a href="{{ $item['href'] }}" class="mobile-drawer__text-link" @click="closeMobile()">{{ $item['label'] }}</a>
+                    @foreach(($navAbout ?? []) as $item)
+                        <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
+                            <span>{{ $item['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="mobile-drawer__level" x-show="mobilePanel === 'practical'" x-cloak x-transition.opacity>
+                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                    <span>Practical Information</span>
+                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                </button>
+                <div class="mobile-drawer__section !border-0 !pt-0">
+                    @foreach(($navPractical ?? []) as $item)
+                        <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
+                            <span>{{ $item['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="mobile-drawer__level" x-show="mobilePanel === 'contact'" x-cloak x-transition.opacity>
+                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                    <span>Contact</span>
+                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                </button>
+                <div class="mobile-drawer__section !border-0 !pt-0">
+                    @foreach(($navContact ?? []) as $item)
+                        <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
+                            <span>{{ $item['label'] }}</span>
+                        </a>
                     @endforeach
                 </div>
             </div>
@@ -487,9 +381,11 @@
 
     <div class="hidden lg:block relative z-[46]">
         <x-site-nav-panel
-            :countries="$navCountries"
-            :experiences="$navExperiences"
-            :about-items="$navAboutItems"
+            :primary="$navPrimary ?? []"
+            :about="$navAbout ?? []"
+            :for-you="$navForYou ?? []"
+            :practical="$navPractical ?? []"
+            :contact="$navContact ?? []"
         />
     </div>
 
@@ -511,12 +407,20 @@
                             <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/75">{{ $footerBlurb ?? 'Private journeys through East Africa.' }}</p>
                             <p class="mb-3 mt-8 text-[0.68rem] uppercase tracking-[0.26em] text-white/50">Follow us</p>
                             <div class="flex flex-wrap gap-2.5">
-                                @foreach(($siteSocial ?? []) as $platform => $url)
-                                    @if(!empty($url))
-                                        <x-social-link :platform="$platform" :url="$url" />
-                                    @endif
+                                @foreach(($footerSocial ?? []) as $platform => $url)
+                                    <x-social-link :platform="$platform" :url="$url" />
                                 @endforeach
                             </div>
+                            @if(!empty($reviewLinks['google'] ?? null) || !empty($reviewLinks['tripadvisor'] ?? null))
+                                <div class="mt-6">
+                                    <p class="mb-3 text-[0.68rem] uppercase tracking-[0.26em] text-white/50">Reviews</p>
+                                    <x-review-platform-links
+                                        :links="$reviewLinks ?? []"
+                                        :show-lead="false"
+                                        class="footer-reviews"
+                                    />
+                                </div>
+                            @endif
                             <div class="mt-8 max-w-sm">
                                 <livewire:newsletter-signup wire:key="newsletter-desktop" />
                             </div>
@@ -524,27 +428,27 @@
                         <div class="lg:col-span-2">
                             <p class="footer-heading">Explore</p>
                             <div class="space-y-2.5 text-sm">
-                                <a href="{{ route('journeys.index') }}" class="footer-link">Journeys</a>
                                 <a href="{{ route('destinations.index') }}" class="footer-link">Destinations</a>
+                                <a href="{{ route('journeys.index') }}" class="footer-link">Journeys</a>
                                 <a href="{{ route('experiences.index') }}" class="footer-link">Experiences</a>
-                                <a href="{{ route('how-it-works') }}" class="footer-link">How it works</a>
-                                <a href="{{ route('stays.index') }}" class="footer-link">Preferred lodges</a>
+                                <a href="{{ route('journeys.finder') }}" class="footer-link">Journey Finder</a>
+                                <a href="{{ route('stays.index') }}" class="footer-link">Selected Stays</a>
                             </div>
                         </div>
                         <div class="lg:col-span-2">
                             <p class="footer-heading">Company</p>
                             <div class="space-y-2.5 text-sm">
-                                <a href="{{ route('about') }}" class="footer-link">About</a>
-                                <a href="{{ route('our-people') }}" class="footer-link">Our people</a>
-                                <a href="{{ route('reviews.index') }}" class="footer-link">Guest stories</a>
+                                <a href="{{ route('about') }}" class="footer-link">Our Story</a>
+                                <a href="{{ route('our-people') }}" class="footer-link">Team</a>
+                                <a href="{{ route('reviews.index') }}" class="footer-link">Guest Stories</a>
+                                <a href="{{ route('travel-with-a-reason') }}" class="footer-link">Giving Back</a>
                                 <a href="{{ route('faqs.index') }}" class="footer-link">FAQs</a>
-                                <a href="{{ route('contact') }}" class="footer-link">Contact</a>
                             </div>
                         </div>
                         <div class="lg:col-span-4">
                             <p class="footer-heading">Contact</p>
                             <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 border border-white/35 px-5 py-2.5 text-[0.72rem] uppercase tracking-[0.18em] text-white transition hover:border-[var(--color-brown)] hover:bg-[var(--color-brown)] hover:text-[#211a13]">
-                                Talk to a specialist
+                                Speak to a specialist
                                 <span aria-hidden="true">&rarr;</span>
                             </a>
                             <div class="mt-6 space-y-2.5 text-sm text-white/80">
@@ -552,14 +456,13 @@
                                     <p class="whitespace-pre-line leading-relaxed text-white/75">{{ $siteContact['address'] }}</p>
                                 @endif
                                 @if($siteContact['phone'] ?? null)
-                                    <p><a class="footer-link" href="tel:{{ preg_replace('/\s+/', '', $siteContact['phone']) }}">{{ $siteContact['phone'] }}</a></p>
+                                    <p><a class="footer-link" href="tel:{{ preg_replace('/\s+/', '', $siteContact['phone']) }}">Call Us Now</a></p>
                                 @endif
                                 @if($siteContact['email'] ?? null)
-                                    <p><a class="footer-link" href="mailto:{{ $siteContact['email'] }}">{{ $siteContact['email'] }}</a></p>
+                                    <p><a class="footer-link" href="mailto:{{ $siteContact['email'] }}">Email Us</a></p>
                                 @endif
-                                @if(!empty($whatsappUrl))
-                                    <p><a class="footer-link" href="{{ $whatsappUrl }}" target="_blank" rel="noopener">WhatsApp</a></p>
-                                @endif
+                                <p><a class="footer-link" href="{{ route('plan') }}">Send an Inquiry</a></p>
+                                <p><a class="footer-link" href="{{ route('contact.consultation') }}">Book a consultation</a></p>
                             </div>
                         </div>
                     </div>
@@ -570,12 +473,20 @@
                         <p class="mt-3 text-sm leading-relaxed text-white/75">{{ $footerBlurb ?? 'Private journeys through East Africa.' }}</p>
                         <p class="mb-3 mt-6 text-[0.68rem] uppercase tracking-[0.26em] text-white/50">Follow us</p>
                         <div class="flex flex-wrap gap-2.5">
-                            @foreach(($siteSocial ?? []) as $platform => $url)
-                                @if(!empty($url))
-                                    <x-social-link :platform="$platform" :url="$url" />
-                                @endif
+                            @foreach(($footerSocial ?? []) as $platform => $url)
+                                <x-social-link :platform="$platform" :url="$url" />
                             @endforeach
                         </div>
+                        @if(!empty($reviewLinks['google'] ?? null) || !empty($reviewLinks['tripadvisor'] ?? null))
+                            <div class="mt-6">
+                                <p class="mb-3 text-[0.68rem] uppercase tracking-[0.26em] text-white/50">Reviews</p>
+                                <x-review-platform-links
+                                    :links="$reviewLinks ?? []"
+                                    :show-lead="false"
+                                    class="footer-reviews"
+                                />
+                            </div>
+                        @endif
                         <div class="mt-8">
                             <livewire:newsletter-signup wire:key="newsletter-mobile" />
                         </div>
@@ -589,11 +500,11 @@
                                 <span x-text="footerOpen === 'explore' ? '−' : '+'"></span>
                             </button>
                             <div x-show="footerOpen === 'explore'" x-cloak class="pb-4 space-y-2 text-sm text-white/90">
-                                <a href="{{ route('journeys.index') }}" class="block hover:text-white">Journeys</a>
                                 <a href="{{ route('destinations.index') }}" class="block hover:text-white">Destinations</a>
+                                <a href="{{ route('journeys.index') }}" class="block hover:text-white">Journeys</a>
                                 <a href="{{ route('experiences.index') }}" class="block hover:text-white">Experiences</a>
-                                <a href="{{ route('how-it-works') }}" class="block hover:text-white">How it works</a>
-                                <a href="{{ route('stays.index') }}" class="block hover:text-white">Preferred lodges</a>
+                                <a href="{{ route('journeys.finder') }}" class="block hover:text-white">Journey Finder</a>
+                                <a href="{{ route('stays.index') }}" class="block hover:text-white">Selected Stays</a>
                             </div>
                         </div>
                         <div>
@@ -602,11 +513,11 @@
                                 <span x-text="footerOpen === 'company' ? '−' : '+'"></span>
                             </button>
                             <div x-show="footerOpen === 'company'" x-cloak class="pb-4 space-y-2 text-sm text-white/90">
-                                <a href="{{ route('about') }}" class="block hover:text-white">About</a>
-                                <a href="{{ route('our-people') }}" class="block hover:text-white">Our people</a>
-                                <a href="{{ route('reviews.index') }}" class="block hover:text-white">Guest stories</a>
+                                <a href="{{ route('about') }}" class="block hover:text-white">Our Story</a>
+                                <a href="{{ route('our-people') }}" class="block hover:text-white">Team</a>
+                                <a href="{{ route('reviews.index') }}" class="block hover:text-white">Guest Stories</a>
+                                <a href="{{ route('travel-with-a-reason') }}" class="block hover:text-white">Giving Back</a>
                                 <a href="{{ route('faqs.index') }}" class="block hover:text-white">FAQs</a>
-                                <a href="{{ route('contact') }}" class="block hover:text-white">Contact</a>
                             </div>
                         </div>
                         <div>
@@ -616,20 +527,19 @@
                             </button>
                             <div x-show="footerOpen === 'contact'" x-cloak class="pb-4 space-y-2 text-sm text-white/90">
                                 <a href="{{ route('contact') }}" class="block hover:text-white">Speak to a specialist</a>
+                                <a href="{{ route('plan') }}" class="block hover:text-white">Send an Inquiry</a>
+                                <a href="{{ route('contact.consultation') }}" class="block hover:text-white">Book a consultation</a>
                                 @if($siteContact['phone'] ?? null)
-                                    <a class="block hover:text-white" href="tel:{{ preg_replace('/\s+/', '', $siteContact['phone']) }}">{{ $siteContact['phone'] }}</a>
+                                    <a class="block hover:text-white" href="tel:{{ preg_replace('/\s+/', '', $siteContact['phone']) }}">Call Us Now</a>
                                 @endif
                                 @if($siteContact['email'] ?? null)
-                                    <a class="block hover:text-white" href="mailto:{{ $siteContact['email'] }}">{{ $siteContact['email'] }}</a>
-                                @endif
-                                @if(!empty($whatsappUrl))
-                                    <a class="block hover:text-white" href="{{ $whatsappUrl }}" target="_blank" rel="noopener">WhatsApp</a>
+                                    <a class="block hover:text-white" href="mailto:{{ $siteContact['email'] }}">Email Us</a>
                                 @endif
                             </div>
                         </div>
                         <div>
                             <button type="button" class="flex w-full items-center justify-between py-4 text-[13px] tracking-[0.2em] uppercase text-white/80" @click="footerOpen = footerOpen === 'legal' ? null : 'legal'">
-                                Legal
+                                Privacy &amp; Terms
                                 <span x-text="footerOpen === 'legal' ? '−' : '+'"></span>
                             </button>
                             <div x-show="footerOpen === 'legal'" x-cloak class="pb-4 space-y-2 text-sm text-white/90">

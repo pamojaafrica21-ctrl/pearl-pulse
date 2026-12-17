@@ -76,7 +76,7 @@
                                     @class(['journey-quiz__tile', 'is-selected' => in_array($countryOption->slug, $selectedCountries, true)])
                                 >
                                     @if($countryOption->coverThumbUrl() || $countryOption->coverUrl())
-                                        <img src="{{ $countryOption->coverThumbUrl() ?: $countryOption->coverUrl() }}" alt="" loading="lazy">
+                                        <img src="{{ $countryOption->coverThumbUrl() ?: $countryOption->coverUrl() }}" alt="{{ $countryOption->name }} safari landscape" loading="lazy">
                                     @else
                                         <span class="journey-quiz__tile-fallback"></span>
                                     @endif
@@ -138,7 +138,7 @@
                                     @class(['journey-quiz__tile', 'is-selected' => in_array($experienceOption->slug, $experiences, true)])
                                 >
                                     @if($experienceOption->coverThumbUrl() || $experienceOption->coverUrl())
-                                        <img src="{{ $experienceOption->coverThumbUrl() ?: $experienceOption->coverUrl() }}" alt="" loading="lazy">
+                                        <img src="{{ $experienceOption->coverThumbUrl() ?: $experienceOption->coverUrl() }}" alt="{{ $experienceOption->name }} experience" loading="lazy">
                                     @else
                                         <span class="journey-quiz__tile-fallback"></span>
                                     @endif
@@ -283,7 +283,7 @@
                                     ])
                                 >
                                     @if(! empty($option['image']))
-                                        <img src="{{ $option['image'] }}" alt="" loading="lazy" decoding="async">
+                                        <img src="{{ $option['image'] }}" alt="{{ $option['label'] ?? \Illuminate\Support\Str::headline($value) }} stay style" loading="lazy" decoding="async">
                                     @else
                                         <span class="journey-quiz__stay-tile-fallback" aria-hidden="true"></span>
                                     @endif
