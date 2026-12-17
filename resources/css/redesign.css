@@ -43,20 +43,26 @@
 }
 
 .pp-section {
-    padding-block: 4.5rem;
+    padding-block: 3rem;
     background: var(--pp-ground);
     color: var(--pp-ink);
 }
 
 @media (min-width: 1024px) {
     .pp-section {
-        padding-block: 6.5rem;
+        padding-block: 4rem;
     }
 }
 
 .pp-section--dark {
     background: var(--pp-dark);
     color: #f1ebdf;
+}
+
+/* Collapse doubled vertical padding between adjacent light sections */
+.pp-section:not(.pp-section--dark) + .pp-section:not(.pp-section--dark),
+.pp-destinations + .pp-section:not(.pp-section--dark) {
+    padding-top: 0;
 }
 
 .pp-center {
@@ -666,31 +672,35 @@
 }
 
 .pp-destinations__intro {
-    padding-block: 4.5rem 2.5rem;
+    padding-block: 3rem 1.75rem;
 }
 
 .pp-destinations__frame {
-    padding-bottom: 4.5rem;
+    padding-bottom: 3rem;
 }
 
 @media (min-width: 1024px) {
     .pp-destinations__intro {
-        padding-block: 6.5rem 3rem;
+        padding-block: 4rem 2rem;
     }
 
     .pp-destinations__frame {
-        padding-bottom: 6.5rem;
+        padding-bottom: 4rem;
     }
 }
 
 @media (max-width: 767px) {
     .pp-destinations__intro {
-        padding-block: 3.5rem 2rem;
+        padding-block: 2rem 1.25rem;
     }
 
     .pp-destinations__frame {
-        padding-bottom: 3.5rem;
+        padding-bottom: 2rem;
     }
+}
+
+.pp-section:not(.pp-section--dark) + .pp-destinations .pp-destinations__intro {
+    padding-top: 0;
 }
 
 .pp-destinations__row {
@@ -2676,11 +2686,15 @@ body {
 
 @media (max-width: 767px) {
     .pp-section {
-        padding-block: 3.5rem;
+        padding-block: 2rem;
+    }
+
+    .pp-arrows {
+        margin-top: 1rem;
     }
 
     .pp-head {
-        margin-bottom: 2rem;
+        margin-bottom: 1.5rem;
     }
 
     .pp-hero {
@@ -2718,7 +2732,7 @@ body {
     }
 
     .pp-experiences__wrap {
-        margin-top: 2rem;
+        margin-top: 1.5rem;
     }
 
     .pp-exp-card {
@@ -2735,7 +2749,7 @@ body {
     .pp-finder,
     .pp-proposal,
     .pp-routemap {
-        padding-block: 3.5rem;
+        padding-block: 2rem;
     }
 
     .pp-finder__card,
