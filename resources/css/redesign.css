@@ -391,24 +391,27 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-end;
     width: 100%;
     max-width: var(--pp-wrap);
     margin-inline: auto;
-    padding: 5rem 1.25rem 5.5rem;
+    padding: 7rem 1.25rem 6.25rem;
 }
 
-/* Slide bars (left) and arrows (right) sit on the strip's divider line */
+/* Slide bars span end-to-end on the strip's divider line; nav arrows sit higher above it */
 .pp-hero__controls {
     position: absolute;
     inset-inline: 1.25rem;
     bottom: 0;
     z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    transform: translateY(50%);
+    pointer-events: none;
+}
+
+.pp-hero .home-hero__nav {
+    position: absolute;
+    right: 0;
+    bottom: 2rem;
+    pointer-events: auto;
 }
 
 @media (min-width: 1024px) {
@@ -453,16 +456,20 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 2.25rem;
+    margin-top: 2.5rem;
 }
 
 .pp-hero__dots {
     display: flex;
-    gap: 0.25rem;
+    width: 100%;
+    gap: 0.35rem;
+    transform: translateY(50%);
+    pointer-events: auto;
 }
 
 .pp-hero__dot {
-    width: 2rem;
+    flex: 1 1 0%;
+    min-width: 0;
     height: 1.5rem;
     padding: 0.68rem 0;
     border: 0;
@@ -2702,12 +2709,11 @@ body {
     }
 
     .pp-hero__inner {
-        padding-block: 3.5rem 4.5rem;
+        padding-block: 7rem 6.25rem;
     }
 
     .pp-hero__controls {
         bottom: 0;
-        transform: translateY(50%);
     }
 
     .pp-hero__actions .pp-btn {
@@ -3065,19 +3071,21 @@ body {
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 767px) {
-    /* Hero: bars + arrows stay low, but are easy to tap (>= 44px) */
+    /* Hero: bars span the divider line, arrows sit higher above it, CTA stays lower */
     .pp-hero__inner {
-        padding-block: 3.5rem 5.25rem;
+        padding-block: 7rem 6.25rem;
     }
 
     .pp-hero__controls {
         inset-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
         bottom: 0;
-        transform: translateY(50%);
+    }
+
+    .pp-hero .home-hero__nav {
+        bottom: 1.75rem;
     }
 
     .pp-hero__dot {
-        width: 2.25rem;
         height: 2.75rem;
         padding: 1.3rem 0;
     }

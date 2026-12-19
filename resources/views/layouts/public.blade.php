@@ -98,12 +98,23 @@
     x-data="{
         mobileOpen: false,
         mobilePanel: null,
+        mobileCountry: null,
         footerOpen: null,
         navOpen: false,
         navSection: null,
+        navFocus: null,
+        itemFocus: null,
+        countryFocus: null,
+        experienceFocus: null,
+        aboutFocus: null,
         openNav(section = null) {
             if (this.navOpen && section && this.navSection === section) {
-                this.navSection = null;
+                if (this.navFocus !== null) {
+                    this.navFocus = null;
+                    this.itemFocus = null;
+                    return;
+                }
+                this.closeNav();
                 return;
             }
             if (this.navOpen && section === null) {
@@ -111,28 +122,50 @@
                 return;
             }
             this.navSection = section;
+            this.navFocus = null;
+            this.itemFocus = null;
             this.navOpen = true;
             this.closeMobile();
         },
         setSection(section) {
-            this.navSection = this.navSection === section ? null : section;
+            this.navSection = section;
+            this.navFocus = null;
+            this.itemFocus = null;
             if (!this.navOpen) {
                 this.navOpen = true;
             }
         },
+        selectNavItem(id) {
+            this.navFocus = id;
+            this.itemFocus = null;
+            if (this.navSection === 'experiences') {
+                this.experienceFocus = id;
+            } else if (this.navSection === 'about') {
+                this.aboutFocus = id;
+            } else {
+                this.countryFocus = id;
+            }
+        },
+        hoverLeaf(id) {
+            this.itemFocus = id;
+        },
         closeNav() {
             this.navOpen = false;
             this.navSection = null;
+            this.navFocus = null;
+            this.itemFocus = null;
         },
         openMobile() {
             this.closeNav();
             this.mobileOpen = true;
             this.mobilePanel = null;
+            this.mobileCountry = null;
             document.documentElement.classList.add('overflow-hidden');
         },
         closeMobile() {
             this.mobileOpen = false;
             this.mobilePanel = null;
+            this.mobileCountry = null;
             document.documentElement.classList.remove('overflow-hidden');
         },
         toggleMobile() {
@@ -144,8 +177,16 @@
         },
         openMobilePanel(panel) {
             this.mobilePanel = panel;
+            this.mobileCountry = null;
+        },
+        openMobileCountry(id) {
+            this.mobileCountry = id;
         },
         backMobilePanel() {
+            if (this.mobileCountry !== null) {
+                this.mobileCountry = null;
+                return;
+            }
             this.mobilePanel = null;
         },
         toggleMenu() {
@@ -153,7 +194,7 @@
                 if (this.navOpen) {
                     this.closeNav();
                 } else {
-                    this.openNav();
+                    this.openNav('destinations');
                 }
                 return;
             }
@@ -259,17 +300,26 @@
             {{-- Root --}}
             <div class="mobile-drawer__level" x-show="!mobilePanel" x-transition.opacity>
                 <nav class="mobile-drawer__primary" aria-label="Mobile primary">
-                    @foreach(($navPrimary ?? []) as $item)
-                        <a href="{{ $item['href'] }}" class="mobile-drawer__primary-item" @click="closeMobile()">
-                            <span class="mobile-drawer__primary-label">
-                                <x-nav-icon :name="$item['icon'] ?? 'circle'" />
-                                <span>{{ $item['label'] }}</span>
-                            </span>
-                        </a>
-                    @endforeach
+                    <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('destinations')">
+                        <span class="mobile-drawer__primary-label">
+                            <span>Destinations</span>
+                        </span>
+                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('journeys')">
+                        <span class="mobile-drawer__primary-label">
+                            <span>Journeys</span>
+                        </span>
+                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('experiences')">
+                        <span class="mobile-drawer__primary-label">
+                            <span>Experiences</span>
+                        </span>
+                        <span class="mobile-drawer__chevron" aria-hidden="true"></span>
+                    </button>
                     <button type="button" class="mobile-drawer__primary-item" @click="openMobilePanel('about')">
                         <span class="mobile-drawer__primary-label">
-                            <x-nav-icon name="book" />
                             <span>About</span>
                         </span>
                         <span class="mobile-drawer__chevron" aria-hidden="true"></span>
@@ -280,7 +330,6 @@
                     <p class="mobile-drawer__eyebrow">For You</p>
                     @foreach(($navForYou ?? []) as $item)
                         <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
-                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
                             <span>{{ $item['label'] }}</span>
                         </a>
                     @endforeach
@@ -295,31 +344,155 @@
                         <span>Contact</span>
                         <span class="mobile-drawer__chevron" aria-hidden="true"></span>
                     </button>
+                    @if(!auth()->check() || !auth()->user()->isAdmin())
+                        <button type="button" class="mobile-drawer__row" @click="openMobilePanel('account')">
+                            <span>Account</span>
+                            <span class="mobile-drawer__chevron" aria-hidden="true"></span>
+                        </button>
+                    @endif
                 </div>
 
-                @if(!empty($reviewLinks['google'] ?? null) || !empty($reviewLinks['tripadvisor'] ?? null))
-                    <div class="mobile-drawer__section">
-                        <p class="mobile-drawer__eyebrow">Reviews</p>
-                        <x-review-platform-links
-                            :links="$reviewLinks ?? []"
-                            :show-lead="false"
-                            class="mobile-drawer__reviews"
-                        />
+                @php
+                    $drawerSocial = collect(['instagram', 'facebook', 'linkedin', 'youtube'])
+                        ->mapWithKeys(fn ($platform) => [$platform => $siteSocial[$platform] ?? null])
+                        ->filter(fn ($url) => filled($url));
+                @endphp
+                @if($drawerSocial->isNotEmpty())
+                    <div class="nav-social-row" aria-label="Social media">
+                        @foreach($drawerSocial as $platform => $url)
+                            <x-social-link :platform="$platform" :url="$url" class="nav-social-link" />
+                        @endforeach
                     </div>
                 @endif
+            </div>
 
-                <div class="mobile-drawer__section">
-                    @auth
-                        @unless(auth()->user()->isAdmin())
-                            <a href="{{ route('account.favorites') }}" class="mobile-drawer__text-link" @click="closeMobile()">My journeys</a>
-                            <a href="{{ route('account.requests') }}" class="mobile-drawer__text-link" @click="closeMobile()">My requests</a>
-                            <a href="{{ route('account.profile') }}" class="mobile-drawer__text-link" @click="closeMobile()">Profile</a>
-                        @endunless
-                    @else
-                        <a href="{{ route('login') }}" class="mobile-drawer__text-link" @click="closeMobile()">Sign in</a>
-                        <a href="{{ route('register') }}" class="mobile-drawer__text-link" @click="closeMobile()">Register</a>
-                    @endauth
+            {{-- Destinations --}}
+            <div class="mobile-drawer__level" x-show="mobilePanel === 'destinations' && mobileCountry === null" x-cloak x-transition.opacity>
+                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                    <span>Destinations</span>
+                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                </button>
+                @if(($navCountries ?? collect())->isNotEmpty())
+                    <div class="mobile-nav__grid">
+                        @foreach($navCountries as $country)
+                            <button type="button" class="mobile-nav__card" @click="openMobileCountry({{ $country['id'] }})">
+                                @if(!empty($country['image']) || !empty($country['image_full']))
+                                    <img src="{{ $country['image'] ?: $country['image_full'] }}" alt="" loading="lazy" decoding="async">
+                                @else
+                                    <span class="mobile-nav__card-fallback" aria-hidden="true"></span>
+                                @endif
+                                <span class="mobile-nav__card-label">{{ $country['name'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+                <a href="{{ route('destinations.index') }}" class="mobile-nav__all" @click="closeMobile()">All destinations</a>
+            </div>
+
+            @foreach(($navCountries ?? collect()) as $country)
+                <div class="mobile-drawer__level" x-show="mobilePanel === 'destinations' && mobileCountry === {{ $country['id'] }}" x-cloak x-transition.opacity>
+                    <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                        <span>{{ $country['name'] }}</span>
+                        <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                    </button>
+                    <div class="mobile-nav__leaf-list">
+                        @forelse($country['destinations'] as $destination)
+                            <a href="{{ $destination['url'] }}" class="mobile-nav__leaf" @click="closeMobile()">
+                                @if(!empty($destination['image']) || !empty($destination['image_full']) || !empty($country['image']))
+                                    <img src="{{ $destination['image'] ?? ($destination['image_full'] ?? $country['image']) }}" alt="" loading="lazy" decoding="async">
+                                @else
+                                    <span class="mobile-nav__leaf-fallback" aria-hidden="true"></span>
+                                @endif
+                                <span>{{ $destination['name'] }}</span>
+                            </a>
+                        @empty
+                            <p class="mobile-drawer__text-link">Destinations coming soon.</p>
+                        @endforelse
+                    </div>
+                    <a href="{{ $country['destinations_url'] }}" class="mobile-nav__all" @click="closeMobile()">All {{ $country['name'] }} destinations</a>
                 </div>
+            @endforeach
+
+            {{-- Journeys --}}
+            <div class="mobile-drawer__level" x-show="mobilePanel === 'journeys' && mobileCountry === null" x-cloak x-transition.opacity>
+                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                    <span>Journeys</span>
+                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                </button>
+                @if(($navCountries ?? collect())->isNotEmpty())
+                    <div class="mobile-nav__grid">
+                        @foreach($navCountries as $country)
+                            @php $cardJourney = $country['journeys'][0] ?? null; @endphp
+                            <button type="button" class="mobile-nav__card" @click="openMobileCountry({{ $country['id'] }})">
+                                @if(!empty($cardJourney['image']) || !empty($country['image']) || !empty($country['image_full']))
+                                    <img src="{{ $cardJourney['image'] ?? ($country['image'] ?: $country['image_full']) }}" alt="" loading="lazy" decoding="async">
+                                @else
+                                    <span class="mobile-nav__card-fallback" aria-hidden="true"></span>
+                                @endif
+                                <span class="mobile-nav__card-label">{{ $country['name'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+                <a href="{{ route('journeys.index') }}" class="mobile-nav__all" @click="closeMobile()">All journeys</a>
+                <div class="mobile-drawer__section !border-0">
+                    <a href="{{ route('journeys.index', ['type' => 'signature']) }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                        <span>Private Journeys</span>
+                    </a>
+                    <a href="{{ route('journeys.index') }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                        <span>Small Group Journeys</span>
+                    </a>
+                    <a href="{{ route('journeys.finder') }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                        <span>Wellness</span>
+                    </a>
+                </div>
+            </div>
+
+            @foreach(($navCountries ?? collect()) as $country)
+                <div class="mobile-drawer__level" x-show="mobilePanel === 'journeys' && mobileCountry === {{ $country['id'] }}" x-cloak x-transition.opacity>
+                    <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                        <span>{{ $country['name'] }} journeys</span>
+                        <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                    </button>
+                    <div class="mobile-nav__leaf-list">
+                        @forelse($country['journeys'] as $journey)
+                            <a href="{{ $journey['url'] }}" class="mobile-nav__leaf" @click="closeMobile()">
+                                @if(!empty($journey['image']) || !empty($country['image']))
+                                    <img src="{{ $journey['image'] ?? $country['image'] }}" alt="" loading="lazy" decoding="async">
+                                @else
+                                    <span class="mobile-nav__leaf-fallback" aria-hidden="true"></span>
+                                @endif
+                                <span>{{ $journey['name'] }}</span>
+                            </a>
+                        @empty
+                            <p class="mobile-drawer__text-link">Journeys coming soon.</p>
+                        @endforelse
+                    </div>
+                    <a href="{{ $country['journeys_url'] }}" class="mobile-nav__all" @click="closeMobile()">All {{ $country['name'] }} journeys</a>
+                </div>
+            @endforeach
+
+            {{-- Experiences --}}
+            <div class="mobile-drawer__level" x-show="mobilePanel === 'experiences'" x-cloak x-transition.opacity>
+                <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                    <span>Experiences</span>
+                    <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                </button>
+                @if(($navExperiences ?? collect())->isNotEmpty())
+                    <div class="mobile-nav__grid">
+                        @foreach($navExperiences as $experience)
+                            <a href="{{ $experience['url'] }}" class="mobile-nav__card" @click="closeMobile()">
+                                @if(!empty($experience['image']) || !empty($experience['image_full']))
+                                    <img src="{{ $experience['image'] ?: $experience['image_full'] }}" alt="" loading="lazy" decoding="async">
+                                @else
+                                    <span class="mobile-nav__card-fallback" aria-hidden="true"></span>
+                                @endif
+                                <span class="mobile-nav__card-label">{{ $experience['name'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+                <a href="{{ route('experiences.index') }}" class="mobile-nav__all" @click="closeMobile()">All experiences</a>
             </div>
 
             <div class="mobile-drawer__level" x-show="mobilePanel === 'about'" x-cloak x-transition.opacity>
@@ -330,7 +503,6 @@
                 <div class="mobile-drawer__section !border-0 !pt-0">
                     @foreach(($navAbout ?? []) as $item)
                         <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
-                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
                             <span>{{ $item['label'] }}</span>
                         </a>
                     @endforeach
@@ -345,7 +517,6 @@
                 <div class="mobile-drawer__section !border-0 !pt-0">
                     @foreach(($navPractical ?? []) as $item)
                         <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
-                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
                             <span>{{ $item['label'] }}</span>
                         </a>
                     @endforeach
@@ -360,12 +531,40 @@
                 <div class="mobile-drawer__section !border-0 !pt-0">
                     @foreach(($navContact ?? []) as $item)
                         <a href="{{ $item['href'] }}" class="mobile-drawer__icon-link" @click="closeMobile()">
-                            <x-nav-icon :name="$item['icon'] ?? 'circle'" />
                             <span>{{ $item['label'] }}</span>
                         </a>
                     @endforeach
                 </div>
             </div>
+
+            @if(!auth()->check() || !auth()->user()->isAdmin())
+                <div class="mobile-drawer__level" x-show="mobilePanel === 'account'" x-cloak x-transition.opacity>
+                    <button type="button" class="mobile-drawer__subhead" @click="backMobilePanel()">
+                        <span>Account</span>
+                        <span class="mobile-drawer__chevron mobile-drawer__chevron--down" aria-hidden="true"></span>
+                    </button>
+                    <div class="mobile-drawer__section !border-0 !pt-0">
+                        @auth
+                            <a href="{{ route('account.favorites') }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                                <span>My journeys</span>
+                            </a>
+                            <a href="{{ route('account.requests') }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                                <span>My requests</span>
+                            </a>
+                            <a href="{{ route('account.profile') }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                                <span>Profile</span>
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                                <span>Sign in</span>
+                            </a>
+                            <a href="{{ route('register') }}" class="mobile-drawer__icon-link" @click="closeMobile()">
+                                <span>Register</span>
+                            </a>
+                        @endauth
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -381,11 +580,14 @@
 
     <div class="hidden lg:block relative z-[46]">
         <x-site-nav-panel
+            :countries="$navCountries ?? collect()"
+            :experiences="$navExperiences ?? collect()"
             :primary="$navPrimary ?? []"
             :about="$navAbout ?? []"
             :for-you="$navForYou ?? []"
             :practical="$navPractical ?? []"
             :contact="$navContact ?? []"
+            :social="$siteSocial ?? []"
         />
     </div>
 

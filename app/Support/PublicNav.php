@@ -2,17 +2,21 @@
 
 namespace App\Support;
 
+use App\Models\Country;
+use App\Models\Experience;
+use App\Services\ImageUploader;
 use App\Services\SettingService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 class PublicNav
 {
-    public const CACHE_KEY = 'public_nav_shell_v10';
+    public const CACHE_KEY = 'public_nav_shell_v11';
 
     public static function forget(): void
     {
         Cache::forget(self::CACHE_KEY);
+        Cache::forget('public_nav_shell_v10');
         Cache::forget('public_nav_shell_v9');
         Cache::forget('public_nav_shell_v8');
         Cache::forget('public_nav_shell_v7');
@@ -40,6 +44,67 @@ class PublicNav
                 ->filter(fn ($url) => filled($url))
                 ->all();
 
+            $images = app(ImageUploader::class);
+
+            $countries = Country::query()
+                ->published()
+                ->orderBy('sort_order')
+                ->with([
+                    'destinations' => fn ($q) => $q->published()->orderBy('sort_order')->orderBy('name'),
+                    'journeys' => fn ($q) => $q->published()->orderBy('journeys.sort_order'),
+                ])
+                ->get()
+                ->map(function (Country $country) use ($images) {
+                    return [
+                        'id' => $country->id,
+                        'name' => $country->name,
+                        'slug' => $country->slug,
+                        'subtitle' => $country->subtitle,
+                        'teaser' => $country->teaser,
+                        'image' => $images->thumbUrl($country->cover_path) ?: $images->url($country->cover_path),
+                        'image_full' => $images->url($country->cover_path),
+                        'destinations_url' => route('destinations.country', $country),
+                        'journeys_url' => route('journeys.country', $country),
+                        'destinations' => $country->destinations->take(10)->map(fn ($destination) => [
+                            'id' => $destination->id,
+                            'name' => $destination->name,
+                            'teaser' => $destination->teaser,
+                            'subtitle' => $destination->subtitle,
+                            'url' => route('destinations.show', [$country, $destination]),
+                            'image' => $images->thumbUrl($destination->cover_path) ?: $images->url($destination->cover_path),
+                            'image_full' => $images->url($destination->cover_path),
+                        ])->values()->all(),
+                        'journeys' => $country->journeys->take(8)->map(fn ($journey) => [
+                            'id' => $journey->id,
+                            'name' => $journey->name,
+                            'slug' => $journey->slug,
+                            'teaser' => $journey->teaser,
+                            'duration_label' => $journey->duration_label,
+                            'image' => $images->thumbUrl($journey->cover_path) ?: $images->url($journey->cover_path),
+                            'url' => route('journeys.show', $journey),
+                        ])->values()->all(),
+                    ];
+                })
+                ->values()
+                ->all();
+
+            $experiences = Experience::query()
+                ->published()
+                ->orderBy('sort_order')
+                ->get()
+                ->map(fn (Experience $experience) => [
+                    'id' => $experience->id,
+                    'name' => $experience->name,
+                    'slug' => $experience->slug,
+                    'subtitle' => $experience->subtitle,
+                    'teaser' => $experience->teaser,
+                    'image' => $images->thumbUrl($experience->cover_path) ?: $images->url($experience->cover_path),
+                    'image_full' => $images->url($experience->cover_path),
+                    'url' => route('experiences.show', $experience),
+                ])
+                ->values()
+                ->all();
+
             return [
                 'siteContact' => $contact,
                 'siteSocial' => $social,
@@ -47,6 +112,8 @@ class PublicNav
                 'reviewLinks' => $settings->reviewLinks(),
                 'footerBlurb' => $settings->get('footer_blurb', 'Private journeys through East Africa.'),
                 'whatsappUrl' => $settings->whatsappUrl('Hello Pearl Pulse — I would like to plan a journey.'),
+                'navCountries' => $countries,
+                'navExperiences' => $experiences,
                 'navPrimary' => [
                     [
                         'label' => 'Destinations',
@@ -169,9 +236,8 @@ class PublicNav
         $payload['navContact'] = $payload['navContact'] ?? [];
         $payload['footerSocial'] = $payload['footerSocial'] ?? [];
 
-        // Back-compat empty collections for any leftover references during rollout.
-        $payload['navCountries'] = collect();
-        $payload['navExperiences'] = collect();
+        $payload['navCountries'] = collect($payload['navCountries'] ?? []);
+        $payload['navExperiences'] = collect($payload['navExperiences'] ?? []);
         $payload['navAboutItems'] = $payload['navAbout'];
 
         return $payload;
