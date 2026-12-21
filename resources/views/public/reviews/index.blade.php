@@ -3,6 +3,12 @@
 @section('title', 'Guest stories | Pearl Pulse Safaris')
 @section('meta_description', 'Quotes and photographs from guests who travelled with Pearl Pulse across East Africa — plus links to Google and Tripadvisor reviews.')
 
+@php
+    $platformReviewList = $platformReviews['reviews'] ?? [];
+    $hasPlatformSummary = ! empty($platformReviews['google']) || ! empty($platformReviews['tripadvisor']);
+    $hasPlatformReviews = $platformReviewList !== [];
+@endphp
+
 @section('content')
 <section class="surface surface--beige pt-16 pb-10 lg:pt-20">
     <div class="reveal mx-auto max-w-3xl px-5 lg:px-8 text-center">
@@ -19,6 +25,62 @@
 
 <section class="surface surface--beige pb-20 lg:pb-28">
     <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        @if($hasPlatformSummary)
+            <div class="pp-voices__platforms justify-center reveal mb-10">
+                @foreach(['google' => 'Google', 'tripadvisor' => 'Tripadvisor'] as $key => $label)
+                    @if(! empty($platformReviews[$key]))
+                        @php $platform = $platformReviews[$key]; @endphp
+                        <a href="{{ $platform['url'] }}" target="_blank" rel="noopener noreferrer" class="pp-voices__platform">
+                            <x-platform-logo :platform="$label" :size="22" />
+                            <span>{{ $label }}</span>
+                            @if($platform['rating'] !== null)
+                                <x-review-stars :rating="$platform['rating']" />
+                                <strong>{{ number_format($platform['rating'], 1) }}</strong>
+                            @endif
+                            @if($platform['count'] !== null)
+                                <span class="pp-voices__count">{{ number_format($platform['count']) }} reviews</span>
+                            @endif
+                        </a>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+
+        @if($hasPlatformReviews)
+            <div class="guest-stories grid gap-8 md:grid-cols-2 lg:grid-cols-3 mb-14">
+                @foreach($platformReviewList as $review)
+                    <blockquote class="guest-stories__card reveal flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <span class="inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-muted">
+                                    <x-platform-logo :platform="$review['platform']" :size="18" />
+                                    {{ $review['platform'] }}
+                                </span>
+                                @if($review['rating'] !== null)
+                                    <x-review-stars :rating="$review['rating']" />
+                                @endif
+                            </div>
+                            @if($review['title'] !== '')
+                                <p class="font-display text-xl text-charcoal mb-2">{{ $review['title'] }}</p>
+                            @endif
+                            <p class="font-display text-2xl text-charcoal leading-snug">“{{ $review['text'] }}”</p>
+                        </div>
+                        <footer class="mt-6 pt-4 border-t border-forest/15 text-sm text-muted flex flex-wrap items-center justify-between gap-2">
+                            <span>
+                                <span class="text-charcoal">{{ $review['author'] }}</span>
+                                @if($review['date'] !== '')
+                                    · {{ $review['date'] }}
+                                @endif
+                            </span>
+                            @if($review['url'] !== '')
+                                <a href="{{ $review['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-forest transition">Read on {{ $review['platform'] }}</a>
+                            @endif
+                        </footer>
+                    </blockquote>
+                @endforeach
+            </div>
+        @endif
+
         <div class="guest-stories grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             @forelse($reviews as $review)
                 <blockquote class="guest-stories__card reveal {{ $review->coverUrl() ? 'guest-stories__card--photo' : '' }}">
@@ -45,7 +107,9 @@
                     </footer>
                 </blockquote>
             @empty
-                <p class="text-muted text-center md:col-span-2 lg:col-span-3">Guest stories will appear here soon.</p>
+                @unless($hasPlatformReviews)
+                    <p class="text-muted text-center md:col-span-2 lg:col-span-3">Guest stories will appear here soon.</p>
+                @endunless
             @endforelse
         </div>
 
