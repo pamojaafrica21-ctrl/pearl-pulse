@@ -35,11 +35,19 @@ class PlatformReviewService
             (string) $this->settings->get('review_tripadvisor_api_key', ''),
         ])), 0, 16);
 
-        return Cache::remember(
-            'platform_reviews:'.$fingerprint,
-            now()->addHours(6),
-            fn () => $this->fetch()
-        );
+        $cacheKey = 'platform_reviews:'.$fingerprint;
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $result = $this->fetch();
+
+        if ($result['google'] !== null || $result['tripadvisor'] !== null || $result['reviews'] !== []) {
+            Cache::put($cacheKey, $result, now()->addHours(6));
+        }
+
+        return $result;
     }
 
     public function configured(string $platform): bool
@@ -133,11 +141,19 @@ class PlatformReviewService
         $base = 'https://api.content.tripadvisor.com/api/v1/location/'.urlencode($locationId);
 
         try {
+            $headers = [];
+            $appUrl = rtrim((string) config('app.url', ''), '/');
+            if ($appUrl !== '') {
+                $headers['Referer'] = $appUrl.'/';
+            }
+
             $details = Http::acceptJson()
+                ->withHeaders($headers)
                 ->timeout(8)
                 ->get($base.'/details', ['key' => $apiKey, 'language' => 'en']);
 
             $reviewsResponse = Http::acceptJson()
+                ->withHeaders($headers)
                 ->timeout(8)
                 ->get($base.'/reviews', ['key' => $apiKey, 'language' => 'en', 'limit' => 6]);
 
@@ -192,7 +208,7 @@ class PlatformReviewService
     }
 
     /**
-     * Alternate reviews from each platform so both are represented.
+     * Alternate reviews from each platform, prioritizing Tripadvisor first.
      */
     protected function interleave(array $google, array $tripadvisor, int $limit = 6): array
     {
@@ -200,11 +216,11 @@ class PlatformReviewService
         $max = max(count($google), count($tripadvisor));
 
         for ($i = 0; $i < $max && count($mixed) < $limit; $i++) {
-            if (isset($google[$i])) {
-                $mixed[] = $google[$i];
-            }
-            if (count($mixed) < $limit && isset($tripadvisor[$i])) {
+            if (isset($tripadvisor[$i])) {
                 $mixed[] = $tripadvisor[$i];
+            }
+            if (count($mixed) < $limit && isset($google[$i])) {
+                $mixed[] = $google[$i];
             }
         }
 
