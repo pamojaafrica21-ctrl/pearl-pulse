@@ -8,7 +8,7 @@ use Throwable;
 
 class SyncInstagramFeed extends Command
 {
-    protected $signature = 'instagram:sync {--limit=25 : Max media items to sync}';
+    protected $signature = 'instagram:sync {--limit=50 : Max media items to sync}';
 
     protected $description = 'Sync Instagram media and comments into the local True Pulse cache';
 

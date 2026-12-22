@@ -8,7 +8,7 @@
     <div class="mx-auto max-w-7xl px-5 lg:px-8">
         <p class="section-eyebrow">True Pulse</p>
         <h1 class="font-display text-4xl md:text-5xl text-charcoal mb-8">Real guests. Real moments.</h1>
-        <livewire:true-pulse-viewer :limit="24" />
+        <livewire:true-pulse-viewer :limit="0" :show-title="false" />
     </div>
 </section>
 

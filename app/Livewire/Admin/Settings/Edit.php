@@ -534,7 +534,7 @@ class Edit extends Component
         $settings->set('instagram_hashtag', $this->instagram_hashtag !== '' ? $this->instagram_hashtag : '#PearlPulseSafaris');
 
         try {
-            $result = $instagram->sync(25);
+            $result = $instagram->sync(50);
         } catch (Throwable $e) {
             session()->flash('status', $e->getMessage());
 

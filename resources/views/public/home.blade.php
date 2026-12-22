@@ -561,7 +561,7 @@
             <a href="{{ route('true-pulse') }}" class="pp-btn pp-btn--dark pp-btn--small">Explore True Pulse</a>
         </div>
         <div class="reveal">
-            <livewire:true-pulse-viewer :limit="5" :compact="true" />
+            <livewire:true-pulse-viewer :limit="0" :compact="true" />
         </div>
     </div>
 </section>
