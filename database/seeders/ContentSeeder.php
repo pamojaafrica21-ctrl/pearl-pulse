@@ -26,7 +26,6 @@ class ContentSeeder extends Seeder
         $stays = $this->stays();
         $journeys = $this->journeys($experiences, $stays);
         $this->team();
-        $this->reviews($journeys);
         $this->articles();
         $this->pulse();
         $this->faqs();
@@ -698,32 +697,6 @@ class ContentSeeder extends Seeder
         }
 
         TeamMember::query()->whereNotIn('slug', $keep)->update(['status' => 'draft']);
-    }
-
-    protected function reviews(array $journeys): void
-    {
-        $items = [
-            ['Elena Rossi', 'Italy', 'They knew the forest, and they knew when to be quiet. It never felt like a package.', '5-day-uganda-gorilla-wildlife', 'elena'],
-            ['James Whitaker', 'United Kingdom', 'Private vehicles, exceptional guides, and a journey that felt designed for us — not sold to us.', 'kenya-mara-migration', 'james'],
-            ['Sofia Mensah', 'Ghana', 'Local, warm, and precise. We left feeling we had been looked after by people who belong here.', 'uganda-rwanda-gorilla-crossing', 'sofia'],
-            ['Tom & Aya Nakamura', 'Japan', 'Photography light protected, transfers calm, and evenings that never felt rushed. We will return.', 'kenya-mara-migration', 'tom-aya'],
-            ['Claire Dubois', 'France', 'Our children still talk about the boat at Kazinga. Pearl Pulse paced every day so nobody was left behind.', '5-day-uganda-gorilla-wildlife', 'claire'],
-            ['Marcus Okonkwo', 'Nigeria', 'Honest counsel when we asked for too much in too few days — then a proposal that actually fitted.', 'uganda-rwanda-gorilla-crossing', 'marcus'],
-        ];
-
-        foreach ($items as $i => [$name, $country, $quote, $journey, $slug]) {
-            Review::query()->updateOrCreate(
-                ['guest_name' => $name],
-                [
-                    'guest_country' => $country,
-                    'quote' => $quote,
-                    'cover_path' => SeedImage::photo('review-'.$slug, 'seed/review-'.$slug.'.jpg', 1200, 900),
-                    'journey_id' => $journeys[$journey]->id ?? null,
-                    'status' => 'published',
-                    'sort_order' => $i + 1,
-                ]
-            );
-        }
     }
 
     protected function articles(): void

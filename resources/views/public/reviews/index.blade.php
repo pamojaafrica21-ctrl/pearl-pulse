@@ -47,7 +47,7 @@
         @endif
 
         @if($hasPlatformReviews)
-            <div class="pp-voices__grid mb-14 reveal">
+            <div class="pp-voices__grid reveal">
                 @foreach($platformReviewList as $review)
                     <x-guest-review-card
                         :author="$review['author']"
@@ -61,32 +61,31 @@
                         :photos="$review['photos'] ?? []"
                         :verified="true"
                         :clamp="false"
+                        :link-label="'View on '.($review['platform'] ?? 'source')"
                     />
                 @endforeach
             </div>
-        @endif
-
-        <div class="pp-voices__grid reveal">
-            @forelse($reviews as $review)
-                <x-guest-review-card
-                    :author="$review->guest_name"
-                    :avatar="$review->coverThumbUrl() ?: $review->coverUrl()"
-                    :date="$review->guest_country ?? ''"
-                    :rating="5"
-                    :title="$review->journey?->name ?? ''"
-                    :text="$review->quote"
-                    :url="$review->journey ? route('journeys.show', $review->journey) : ''"
-                    :photos="$review->coverUrl() ? [$review->coverUrl()] : []"
-                    :verified="false"
-                    :clamp="false"
-                    :link-label="$review->journey ? 'View journey' : 'Read more'"
-                />
-            @empty
-                @unless($hasPlatformReviews)
+        @else
+            <div class="pp-voices__grid reveal">
+                @forelse($reviews as $review)
+                    <x-guest-review-card
+                        :author="$review->guest_name"
+                        :avatar="$review->coverThumbUrl() ?: $review->coverUrl()"
+                        :date="$review->guest_country ?? ''"
+                        :rating="5"
+                        :title="$review->journey?->name ?? ''"
+                        :text="$review->quote"
+                        :url="$review->journey ? route('journeys.show', $review->journey) : ''"
+                        :photos="$review->coverUrl() ? [$review->coverUrl()] : []"
+                        :verified="false"
+                        :clamp="false"
+                        :link-label="$review->journey ? 'View journey' : 'Read more'"
+                    />
+                @empty
                     <p class="text-muted text-center md:col-span-2 lg:col-span-3">Guest stories will appear here soon.</p>
-                @endunless
-            @endforelse
-        </div>
+                @endforelse
+            </div>
+        @endif
 
         <div class="mt-14 flex flex-wrap items-center justify-center gap-4">
             <a href="{{ route('contact') }}" class="btn-outline-dark">Speak to a specialist</a>
