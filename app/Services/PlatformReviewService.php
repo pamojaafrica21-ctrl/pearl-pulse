@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Fetches actual guest reviews from the Google Places API and the
- * Tripadvisor Content API. Credentials and listing IDs are managed in
+ * Tripadvisor Terra API. Credentials and listing IDs are managed in
  * Admin → Site settings (Reviews — Google & Tripadvisor). Results are
  * cached for six hours; nothing is fetched until both the listing ID
  * and API key for a platform are set.
@@ -138,24 +138,22 @@ class PlatformReviewService
     {
         $locationId = trim((string) $this->settings->get('review_tripadvisor_location_id', ''));
         $apiKey = trim((string) $this->settings->get('review_tripadvisor_api_key', ''));
-        $base = 'https://api.content.tripadvisor.com/api/v1/location/'.urlencode($locationId);
+        $base = 'https://terra.tripadvisor.com/api/locations/'.urlencode($locationId);
 
         try {
-            $headers = [];
-            $appUrl = rtrim((string) config('app.url', ''), '/');
-            if ($appUrl !== '') {
-                $headers['Referer'] = $appUrl.'/';
-            }
+            $headers = [
+                'X-API-Key' => $apiKey,
+            ];
 
             $details = Http::acceptJson()
                 ->withHeaders($headers)
                 ->timeout(8)
-                ->get($base.'/details', ['key' => $apiKey, 'language' => 'en']);
+                ->get($base, ['version' => 1]);
 
             $reviewsResponse = Http::acceptJson()
                 ->withHeaders($headers)
                 ->timeout(8)
-                ->get($base.'/reviews', ['key' => $apiKey, 'language' => 'en', 'limit' => 6]);
+                ->get($base.'/reviews', ['version' => 1]);
 
             if (! $reviewsResponse->successful() && ! $details->successful()) {
                 Log::warning('Tripadvisor review fetch failed', [
@@ -167,22 +165,28 @@ class PlatformReviewService
             }
 
             $detailData = $details->successful() ? (array) $details->json() : [];
-            $platformUrl = (string) ($detailData['web_url'] ?? $this->settings->get('review_tripadvisor_url', ''));
+            $platformUrl = (string) (
+                data_get($detailData, 'urls.tripadvisor.main')
+                ?? $this->settings->get('review_tripadvisor_url', '')
+            );
+            $rating = data_get($detailData, 'traveler_ratings.overall.rating');
+            $count = data_get($detailData, 'traveler_ratings.overall.count');
+            $name = $this->extractLocalizedText($detailData['names'] ?? null);
 
             $reviews = collect($reviewsResponse->successful() ? ($reviewsResponse->json('data') ?? []) : [])
                 ->map(function (array $review) use ($platformUrl) {
-                    $text = trim((string) ($review['text'] ?? ''));
+                    $text = $this->extractLocalizedText($review['text'] ?? null);
                     if ($text === '') {
                         return null;
                     }
 
                     return [
                         'platform' => 'Tripadvisor',
-                        'author' => (string) ($review['user']['username'] ?? 'Tripadvisor guest'),
-                        'avatar' => $review['user']['avatar']['small'] ?? $review['user']['avatar']['medium'] ?? null,
+                        'author' => (string) (data_get($review, 'user.username') ?? 'Tripadvisor guest'),
+                        'avatar' => data_get($review, 'user.avatar_url.url'),
                         'rating' => isset($review['rating']) ? (float) $review['rating'] : null,
-                        'date' => $this->formatDate($review['published_date'] ?? $review['travel_date'] ?? null),
-                        'title' => trim((string) ($review['title'] ?? '')),
+                        'date' => $this->formatDate($review['publish_ts'] ?? $review['travel_date'] ?? null),
+                        'title' => $this->extractLocalizedText($review['title'] ?? null),
                         'text' => $text,
                         'url' => (string) ($review['url'] ?? $platformUrl),
                     ];
@@ -193,10 +197,10 @@ class PlatformReviewService
 
             return [
                 'summary' => [
-                    'rating' => isset($detailData['rating']) ? (float) $detailData['rating'] : null,
-                    'count' => isset($detailData['num_reviews']) ? (int) $detailData['num_reviews'] : null,
+                    'rating' => $rating !== null ? (float) $rating : null,
+                    'count' => $count !== null ? (int) $count : null,
                     'url' => $platformUrl,
-                    'name' => (string) ($detailData['name'] ?? 'Pearl Pulse Safaris'),
+                    'name' => $name !== '' ? $name : 'Pearl Pulse Safaris',
                 ],
                 'reviews' => $reviews,
             ];
@@ -205,6 +209,35 @@ class PlatformReviewService
 
             return null;
         }
+    }
+
+    /**
+     * Extract text from Tripadvisor Terra's localized arrays
+     * (e.g. [['language' => 'en', 'value' => '...', 'primary' => true]]).
+     */
+    protected function extractLocalizedText(mixed $value): string
+    {
+        if (is_string($value)) {
+            return trim($value);
+        }
+
+        if (! is_array($value) || $value === []) {
+            return '';
+        }
+
+        $primary = collect($value)->first(fn ($item) => is_array($item) && ! empty($item['primary']));
+        if (is_array($primary) && is_string($primary['value'] ?? null)) {
+            return trim($primary['value']);
+        }
+
+        $english = collect($value)->first(fn ($item) => is_array($item) && ($item['language'] ?? null) === 'en');
+        if (is_array($english) && is_string($english['value'] ?? null)) {
+            return trim($english['value']);
+        }
+
+        $first = reset($value);
+
+        return is_array($first) && is_string($first['value'] ?? null) ? trim($first['value']) : '';
     }
 
     /**
