@@ -187,10 +187,15 @@ class PlatformReviewService
                         ->values()
                         ->all();
 
+                    $avatar = data_get($review, 'user.avatar_url.url');
+                    if (is_string($avatar) && str_contains(strtolower($avatar), 'default-avatar')) {
+                        $avatar = null;
+                    }
+
                     return [
                         'platform' => 'Tripadvisor',
                         'author' => (string) (data_get($review, 'user.username') ?? 'Tripadvisor guest'),
-                        'avatar' => data_get($review, 'user.avatar_url.url'),
+                        'avatar' => $avatar,
                         'rating' => isset($review['rating']) ? (float) $review['rating'] : null,
                         'date' => $this->formatDate($review['publish_ts'] ?? $review['travel_date'] ?? null),
                         'title' => $this->extractLocalizedText($review['title'] ?? null),

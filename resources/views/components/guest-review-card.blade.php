@@ -14,26 +14,54 @@
 ])
 
 @php
-    $initial = mb_strtoupper(mb_substr(trim((string) $author), 0, 1)) ?: 'G';
+    $authorName = trim((string) $author);
+    $initial = mb_strtoupper(mb_substr($authorName, 0, 1)) ?: 'G';
     $filledStars = $rating !== null ? (int) round((float) $rating) : null;
     $photoList = is_array($photos) ? array_values(array_filter($photos, fn ($p) => is_string($p) && $p !== '')) : [];
     $maxPhotos = $clamp ? 2 : 4;
+    $avatarUrl = is_string($avatar) && $avatar !== '' && ! str_contains(strtolower($avatar), 'default-avatar')
+        ? $avatar
+        : null;
+    $palettes = [
+        ['bg' => '#dce7e1', 'fg' => '#214536'],
+        ['bg' => '#ede4d5', 'fg' => '#5c4627'],
+        ['bg' => '#e3e8e2', 'fg' => '#334d39'],
+        ['bg' => '#e8dfd9', 'fg' => '#5e3d2d'],
+        ['bg' => '#dde4e8', 'fg' => '#2b4352'],
+    ];
+    $palette = $palettes[abs(crc32($authorName)) % count($palettes)];
 @endphp
 
 <article class="gr-card">
     <div class="gr-card__body">
         <header class="gr-card__head">
             <div class="gr-card__author-wrap">
-                @if(! empty($avatar))
-                    <img
-                        src="{{ $avatar }}"
-                        alt="{{ $author }}"
-                        class="gr-card__avatar"
-                        loading="lazy"
-                        decoding="async"
-                    >
+                @if($avatarUrl)
+                    <div x-data="{ imgFailed: false }" class="shrink-0">
+                        <img
+                            x-show="!imgFailed"
+                            x-on:error="imgFailed = true"
+                            src="{{ $avatarUrl }}"
+                            alt=""
+                            class="gr-card__avatar"
+                            loading="lazy"
+                            decoding="async"
+                            referrerpolicy="no-referrer"
+                        >
+                        <span
+                            x-show="imgFailed"
+                            x-cloak
+                            class="gr-card__avatar gr-card__avatar--initial"
+                            style="background: {{ $palette['bg'] }}; color: {{ $palette['fg'] }};"
+                            aria-hidden="true"
+                        >{{ $initial }}</span>
+                    </div>
                 @else
-                    <span class="gr-card__avatar gr-card__avatar--initial" aria-hidden="true">{{ $initial }}</span>
+                    <span
+                        class="gr-card__avatar gr-card__avatar--initial"
+                        style="background: {{ $palette['bg'] }}; color: {{ $palette['fg'] }};"
+                        aria-hidden="true"
+                    >{{ $initial }}</span>
                 @endif
                 <div class="gr-card__meta">
                     <p class="gr-card__author">{{ $author }}</p>
