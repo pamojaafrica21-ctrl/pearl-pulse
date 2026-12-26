@@ -406,11 +406,8 @@
 @if($hasPlatformReviews || $reviews->isNotEmpty())
 <section class="pp-section pp-voices">
     <div class="pp-wrap">
-        <div class="pp-head reveal">
-            <div>
-                <h2 class="pp-title pp-title--small">What travellers say</h2>
-            </div>
-            <a href="{{ route('reviews.index') }}" class="pp-link pp-link--small">Read all guest reviews</a>
+        <div class="pp-voices__head reveal">
+            <h2 class="pp-voices__heading">Our Guests Reviews</h2>
         </div>
 
         @if($hasPlatformReviews)
@@ -419,7 +416,7 @@
                     @if(!empty($platformReviews[$key]))
                         @php $platform = $platformReviews[$key]; @endphp
                         <a href="{{ $platform['url'] }}" target="_blank" rel="noopener noreferrer" class="pp-voices__platform">
-                            <x-platform-logo :platform="$label" :size="22" />
+                            <x-platform-logo :platform="$label" :size="20" />
                             <span>{{ $label }}</span>
                             @if($platform['rating'] !== null)
                                 <x-review-stars :rating="$platform['rating']" />
@@ -433,51 +430,110 @@
                 @endforeach
             </div>
 
-            <div class="pp-voices__grid reveal-stagger">
-                @foreach(array_slice($platformReviewList, 0, 3) as $review)
-                    <blockquote class="pp-quote">
-                        @if(!empty($review['photos']))
-                            <div class="mb-4 grid gap-2 {{ count($review['photos']) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}">
-                                @foreach(array_slice($review['photos'], 0, 2) as $photoUrl)
-                                    <a href="{{ $review['url'] ?: $photoUrl }}" target="_blank" rel="noopener noreferrer" class="block aspect-[4/3] overflow-hidden bg-forest/10">
-                                        <img
-                                            src="{{ $photoUrl }}"
-                                            alt="{{ $review['author'] }} — {{ $review['platform'] }} review photo"
-                                            class="h-full w-full object-cover transition duration-300 hover:scale-105"
-                                            loading="lazy"
-                                            decoding="async"
-                                        >
-                                    </a>
-                                @endforeach
-                            </div>
-                        @endif
-                        <p class="pp-quote__text">“{{ \Illuminate\Support\Str::limit($review['text'], 220) }}”</p>
-                        <footer>
-                            <span class="pp-quote__who">{{ $review['author'] }}</span>
-                            @if($review['url'])
-                                <a href="{{ $review['url'] }}" target="_blank" rel="noopener noreferrer" class="pp-link pp-link--small">Read on {{ $review['platform'] }}</a>
-                            @endif
-                        </footer>
-                    </blockquote>
-                @endforeach
+            <div
+                class="gr-carousel reveal"
+                x-data="{
+                    progress: 0,
+                    thumbWidth: 35,
+                    update() {
+                        const el = this.$refs.track;
+                        if (!el) return;
+                        const max = el.scrollWidth - el.clientWidth;
+                        this.thumbWidth = el.scrollWidth > 0 ? Math.max(18, Math.min(100, (el.clientWidth / el.scrollWidth) * 100)) : 100;
+                        this.progress = max > 0 ? (el.scrollLeft / max) * (100 - this.thumbWidth) : 0;
+                    },
+                    seek(e) {
+                        const el = this.$refs.track;
+                        const bar = this.$refs.bar;
+                        if (!el || !bar) return;
+                        const rect = bar.getBoundingClientRect();
+                        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                        el.scrollTo({ left: ratio * (el.scrollWidth - el.clientWidth), behavior: 'smooth' });
+                    }
+                }"
+                x-init="$nextTick(() => update()); window.addEventListener('resize', () => update())"
+            >
+                <div class="gr-carousel__track" x-ref="track" @scroll.passive="update()">
+                    @foreach($platformReviewList as $review)
+                        <div class="gr-carousel__item">
+                            <x-guest-review-card
+                                :author="$review['author']"
+                                :avatar="$review['avatar'] ?? null"
+                                :date="$review['date'] ?? ''"
+                                :rating="$review['rating'] ?? null"
+                                :title="$review['title'] ?? ''"
+                                :text="$review['text'] ?? ''"
+                                :url="$review['url'] ?? ''"
+                                :platform="$review['platform'] ?? null"
+                                :photos="$review['photos'] ?? []"
+                                :verified="true"
+                                :clamp="true"
+                            />
+                        </div>
+                    @endforeach
+                </div>
+
+                @if(count($platformReviewList) > 1)
+                    <div class="gr-progress" x-ref="bar" @click="seek($event)" role="presentation">
+                        <span class="gr-progress__thumb" :style="`left: ${progress}%; width: ${thumbWidth}%`"></span>
+                    </div>
+                @endif
             </div>
         @else
-            <div class="pp-voices__grid reveal-stagger">
-                @foreach($reviews as $review)
-                    <blockquote class="pp-quote">
-                        <p class="pp-quote__text">“{{ $review->quote }}”</p>
-                        <footer>
-                            <span class="pp-quote__who">{{ $review->guest_name }}@if($review->guest_country) · {{ $review->guest_country }}@endif</span>
-                            @if($review->journey)
-                                <a href="{{ route('journeys.show', $review->journey) }}" class="pp-link pp-link--small">{{ $review->journey->name }}</a>
-                            @endif
-                        </footer>
-                    </blockquote>
-                @endforeach
+            <div
+                class="gr-carousel reveal"
+                x-data="{
+                    progress: 0,
+                    thumbWidth: 35,
+                    update() {
+                        const el = this.$refs.track;
+                        if (!el) return;
+                        const max = el.scrollWidth - el.clientWidth;
+                        this.thumbWidth = el.scrollWidth > 0 ? Math.max(18, Math.min(100, (el.clientWidth / el.scrollWidth) * 100)) : 100;
+                        this.progress = max > 0 ? (el.scrollLeft / max) * (100 - this.thumbWidth) : 0;
+                    },
+                    seek(e) {
+                        const el = this.$refs.track;
+                        const bar = this.$refs.bar;
+                        if (!el || !bar) return;
+                        const rect = bar.getBoundingClientRect();
+                        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                        el.scrollTo({ left: ratio * (el.scrollWidth - el.clientWidth), behavior: 'smooth' });
+                    }
+                }"
+                x-init="$nextTick(() => update()); window.addEventListener('resize', () => update())"
+            >
+                <div class="gr-carousel__track" x-ref="track" @scroll.passive="update()">
+                    @foreach($reviews as $review)
+                        <div class="gr-carousel__item">
+                            <x-guest-review-card
+                                :author="$review->guest_name"
+                                :avatar="$review->coverThumbUrl() ?: $review->coverUrl()"
+                                :date="$review->guest_country ?? ''"
+                                :rating="5"
+                                :title="$review->journey?->name ?? ''"
+                                :text="$review->quote"
+                                :url="$review->journey ? route('journeys.show', $review->journey) : route('reviews.index')"
+                                :verified="false"
+                                :clamp="true"
+                            />
+                        </div>
+                    @endforeach
+                </div>
+
+                @if($reviews->count() > 1)
+                    <div class="gr-progress" x-ref="bar" @click="seek($event)" role="presentation">
+                        <span class="gr-progress__thumb" :style="`left: ${progress}%; width: ${thumbWidth}%`"></span>
+                    </div>
+                @endif
             </div>
         @endif
 
-        <x-review-platform-links :links="$reviewLinks ?? []" class="mt-10" />
+        <div class="pp-voices__actions reveal">
+            <a href="{{ route('reviews.index') }}" class="pp-link pp-link--small">Read all guest reviews</a>
+        </div>
+
+        <x-review-platform-links :links="$reviewLinks ?? []" class="mt-8" />
     </div>
 </section>
 @endif

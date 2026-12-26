@@ -47,80 +47,40 @@
         @endif
 
         @if($hasPlatformReviews)
-            <div class="guest-stories grid gap-8 md:grid-cols-2 lg:grid-cols-3 mb-14">
+            <div class="pp-voices__grid mb-14 reveal">
                 @foreach($platformReviewList as $review)
-                    <blockquote class="guest-stories__card reveal flex flex-col justify-between {{ !empty($review['photos']) ? 'guest-stories__card--photo' : '' }}">
-                        <div>
-                            @if(!empty($review['photos']))
-                                <div class="mb-5 grid gap-2 {{ count($review['photos']) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}">
-                                    @foreach(array_slice($review['photos'], 0, 4) as $photoUrl)
-                                        <a href="{{ $review['url'] ?: $photoUrl }}" target="_blank" rel="noopener noreferrer" class="guest-stories__media block aspect-[4/3] overflow-hidden bg-forest/10">
-                                            <img
-                                                src="{{ $photoUrl }}"
-                                                alt="{{ $review['author'] }} — {{ $review['platform'] }} review photo"
-                                                class="h-full w-full object-cover transition duration-300 hover:scale-105"
-                                                loading="lazy"
-                                                decoding="async"
-                                            >
-                                        </a>
-                                    @endforeach
-                                </div>
-                            @endif
-                            <div class="flex items-center justify-between gap-3 mb-4">
-                                <span class="inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-muted">
-                                    <x-platform-logo :platform="$review['platform']" :size="18" />
-                                    {{ $review['platform'] }}
-                                </span>
-                                @if($review['rating'] !== null)
-                                    <x-review-stars :rating="$review['rating']" />
-                                @endif
-                            </div>
-                            @if($review['title'] !== '')
-                                <p class="font-display text-xl text-charcoal mb-2">{{ $review['title'] }}</p>
-                            @endif
-                            <p class="font-display text-2xl text-charcoal leading-snug">“{{ $review['text'] }}”</p>
-                        </div>
-                        <footer class="mt-6 pt-4 border-t border-forest/15 text-sm text-muted flex flex-wrap items-center justify-between gap-2">
-                            <span>
-                                <span class="text-charcoal">{{ $review['author'] }}</span>
-                                @if($review['date'] !== '')
-                                    · {{ $review['date'] }}
-                                @endif
-                            </span>
-                            @if($review['url'] !== '')
-                                <a href="{{ $review['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-forest transition">Read on {{ $review['platform'] }}</a>
-                            @endif
-                        </footer>
-                    </blockquote>
+                    <x-guest-review-card
+                        :author="$review['author']"
+                        :avatar="$review['avatar'] ?? null"
+                        :date="$review['date'] ?? ''"
+                        :rating="$review['rating'] ?? null"
+                        :title="$review['title'] ?? ''"
+                        :text="$review['text'] ?? ''"
+                        :url="$review['url'] ?? ''"
+                        :platform="$review['platform'] ?? null"
+                        :photos="$review['photos'] ?? []"
+                        :verified="true"
+                        :clamp="false"
+                    />
                 @endforeach
             </div>
         @endif
 
-        <div class="guest-stories grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div class="pp-voices__grid reveal">
             @forelse($reviews as $review)
-                <blockquote class="guest-stories__card reveal {{ $review->coverUrl() ? 'guest-stories__card--photo' : '' }}">
-                    @if($review->coverUrl())
-                        <div class="guest-stories__media aspect-[4/3] overflow-hidden bg-forest/10 mb-6">
-                            <img
-                                src="{{ $review->coverThumbUrl() ?: $review->coverUrl() }}"
-                                alt="{{ $review->guest_name }}"
-                                class="h-full w-full object-cover"
-                                loading="lazy"
-                                decoding="async"
-                            >
-                        </div>
-                    @endif
-                    <p class="font-display text-2xl md:text-3xl text-charcoal leading-snug">“{{ $review->quote }}”</p>
-                    <footer class="mt-6 pt-4 border-t border-forest/15 text-sm text-muted">
-                        <span class="text-charcoal">{{ $review->guest_name }}</span>
-                        @if($review->guest_country)
-                            · {{ $review->guest_country }}
-                        @endif
-                        @if($review->journey)
-                            · <a href="{{ route('journeys.show', $review->journey) }}" class="hover:text-forest transition">{{ $review->journey->name }}</a>
-                        @endif
-                    </footer>
-                </blockquote>
+                <x-guest-review-card
+                    :author="$review->guest_name"
+                    :avatar="$review->coverThumbUrl() ?: $review->coverUrl()"
+                    :date="$review->guest_country ?? ''"
+                    :rating="5"
+                    :title="$review->journey?->name ?? ''"
+                    :text="$review->quote"
+                    :url="$review->journey ? route('journeys.show', $review->journey) : ''"
+                    :photos="$review->coverUrl() ? [$review->coverUrl()] : []"
+                    :verified="false"
+                    :clamp="false"
+                    :link-label="$review->journey ? 'View journey' : 'Read more'"
+                />
             @empty
                 @unless($hasPlatformReviews)
                     <p class="text-muted text-center md:col-span-2 lg:col-span-3">Guest stories will appear here soon.</p>
