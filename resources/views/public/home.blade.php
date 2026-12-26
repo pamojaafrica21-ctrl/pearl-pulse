@@ -436,6 +436,21 @@
             <div class="pp-voices__grid reveal-stagger">
                 @foreach(array_slice($platformReviewList, 0, 3) as $review)
                     <blockquote class="pp-quote">
+                        @if(!empty($review['photos']))
+                            <div class="mb-4 grid gap-2 {{ count($review['photos']) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}">
+                                @foreach(array_slice($review['photos'], 0, 2) as $photoUrl)
+                                    <a href="{{ $review['url'] ?: $photoUrl }}" target="_blank" rel="noopener noreferrer" class="block aspect-[4/3] overflow-hidden bg-forest/10">
+                                        <img
+                                            src="{{ $photoUrl }}"
+                                            alt="{{ $review['author'] }} — {{ $review['platform'] }} review photo"
+                                            class="h-full w-full object-cover transition duration-300 hover:scale-105"
+                                            loading="lazy"
+                                            decoding="async"
+                                        >
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
                         <p class="pp-quote__text">“{{ \Illuminate\Support\Str::limit($review['text'], 220) }}”</p>
                         <footer>
                             <span class="pp-quote__who">{{ $review['author'] }}</span>

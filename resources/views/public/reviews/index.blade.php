@@ -49,8 +49,23 @@
         @if($hasPlatformReviews)
             <div class="guest-stories grid gap-8 md:grid-cols-2 lg:grid-cols-3 mb-14">
                 @foreach($platformReviewList as $review)
-                    <blockquote class="guest-stories__card reveal flex flex-col justify-between">
+                    <blockquote class="guest-stories__card reveal flex flex-col justify-between {{ !empty($review['photos']) ? 'guest-stories__card--photo' : '' }}">
                         <div>
+                            @if(!empty($review['photos']))
+                                <div class="mb-5 grid gap-2 {{ count($review['photos']) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}">
+                                    @foreach(array_slice($review['photos'], 0, 4) as $photoUrl)
+                                        <a href="{{ $review['url'] ?: $photoUrl }}" target="_blank" rel="noopener noreferrer" class="guest-stories__media block aspect-[4/3] overflow-hidden bg-forest/10">
+                                            <img
+                                                src="{{ $photoUrl }}"
+                                                alt="{{ $review['author'] }} — {{ $review['platform'] }} review photo"
+                                                class="h-full w-full object-cover transition duration-300 hover:scale-105"
+                                                loading="lazy"
+                                                decoding="async"
+                                            >
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endif
                             <div class="flex items-center justify-between gap-3 mb-4">
                                 <span class="inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-muted">
                                     <x-platform-logo :platform="$review['platform']" :size="18" />

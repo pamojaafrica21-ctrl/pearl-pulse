@@ -23,7 +23,7 @@ class PlatformReviewService
      * @return array{
      *     google: ?array{rating: ?float, count: ?int, url: string, name: string},
      *     tripadvisor: ?array{rating: ?float, count: ?int, url: string, name: string},
-     *     reviews: list<array{platform: string, author: string, avatar: ?string, rating: ?float, date: string, title: string, text: string, url: string}>
+     *     reviews: list<array{platform: string, author: string, avatar: ?string, rating: ?float, date: string, title: string, text: string, url: string, photos: list<string>}>
      * }
      */
     public function summary(): array
@@ -112,6 +112,7 @@ class PlatformReviewService
                         'title' => '',
                         'text' => $text,
                         'url' => (string) ($review['authorAttribution']['uri'] ?? $platformUrl),
+                        'photos' => [],
                     ];
                 })
                 ->filter()
@@ -180,6 +181,12 @@ class PlatformReviewService
                         return null;
                     }
 
+                    $photos = collect($review['photos'] ?? [])
+                        ->map(fn ($photo) => is_array($photo) ? ($photo['original_size_url'] ?? null) : null)
+                        ->filter(fn ($url) => is_string($url) && $url !== '')
+                        ->values()
+                        ->all();
+
                     return [
                         'platform' => 'Tripadvisor',
                         'author' => (string) (data_get($review, 'user.username') ?? 'Tripadvisor guest'),
@@ -189,6 +196,7 @@ class PlatformReviewService
                         'title' => $this->extractLocalizedText($review['title'] ?? null),
                         'text' => $text,
                         'url' => (string) ($review['url'] ?? $platformUrl),
+                        'photos' => $photos,
                     ];
                 })
                 ->filter()
