@@ -37,25 +37,19 @@
         <header class="gr-card__head">
             <div class="gr-card__author-wrap">
                 @if($avatarUrl)
-                    <div x-data="{ imgFailed: false }" class="shrink-0">
-                        <img
-                            x-show="!imgFailed"
-                            x-on:error="imgFailed = true"
-                            src="{{ $avatarUrl }}"
-                            alt=""
-                            class="gr-card__avatar"
-                            loading="lazy"
-                            decoding="async"
-                            referrerpolicy="no-referrer"
-                        >
-                        <span
-                            x-show="imgFailed"
-                            x-cloak
-                            class="gr-card__avatar gr-card__avatar--initial"
-                            style="background: {{ $palette['bg'] }}; color: {{ $palette['fg'] }};"
-                            aria-hidden="true"
-                        >{{ $initial }}</span>
-                    </div>
+                    <img
+                        src="{{ $avatarUrl }}"
+                        alt=""
+                        class="gr-card__avatar"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
+                    >
+                    <span
+                        class="gr-card__avatar gr-card__avatar--initial"
+                        style="display: none; background: {{ $palette['bg'] }}; color: {{ $palette['fg'] }};"
+                        aria-hidden="true"
+                    >{{ $initial }}</span>
                 @else
                     <span
                         class="gr-card__avatar gr-card__avatar--initial"
