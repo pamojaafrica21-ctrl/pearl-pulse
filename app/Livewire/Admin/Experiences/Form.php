@@ -63,7 +63,7 @@ class Form extends Component
         $this->validate([
             'name' => ['required', 'max:160'],
             'slug' => ['required', Rule::unique('experiences', 'slug')->ignore($this->experience?->id)],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
             ...$this->videoValidationRules(),
         ]);
 

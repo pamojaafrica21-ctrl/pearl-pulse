@@ -227,12 +227,16 @@
                 @endforeach
             </div>
         </div>
-        <div class="pp-wrap">
-            <div class="pp-arrows">
-                <button type="button" class="pp-arrow" data-card-scroller-prev aria-label="Previous experiences">&larr;</button>
-                <button type="button" class="pp-arrow" data-card-scroller-next aria-label="Next experiences">&rarr;</button>
-            </div>
-        </div>
+        <button type="button" class="pp-arrow pp-arrow--prev" data-card-scroller-prev aria-label="Previous experiences">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+        </button>
+        <button type="button" class="pp-arrow pp-arrow--next" data-card-scroller-next aria-label="Next experiences">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
+        </button>
     </div>
 </section>
 @endif
@@ -348,12 +352,16 @@
                 @endforeach
             </div>
         </div>
-        <div class="pp-wrap">
-            <div class="pp-arrows">
-                <button type="button" class="pp-arrow" data-card-scroller-prev aria-label="Previous itineraries">&larr;</button>
-                <button type="button" class="pp-arrow" data-card-scroller-next aria-label="Next itineraries">&rarr;</button>
-            </div>
-        </div>
+        <button type="button" class="pp-arrow pp-arrow--prev" data-card-scroller-prev aria-label="Previous itineraries">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+        </button>
+        <button type="button" class="pp-arrow pp-arrow--next" data-card-scroller-next aria-label="Next itineraries">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
+        </button>
     </div>
 
     <div class="pp-wrap pp-itineraries__cta">
@@ -363,42 +371,49 @@
 @endif
 
 {{-- 6. Why Pearl Pulse --}}
-<section class="pp-section pp-why">
-    <div class="pp-wrap reveal">
-        <div class="pp-center">
-            <h2 class="pp-title">What sets a private journey apart</h2>
+@php
+    $whyBackground = $whyImage ?: (($whyTileImages ?? collect())->first());
+@endphp
+<section class="pp-section pp-section--dark pp-why">
+    @if($whyBackground)
+        <div class="pp-why__media" aria-hidden="true">
+            <img src="{{ $whyBackground }}" alt="" loading="lazy" decoding="async">
         </div>
+    @endif
+    <div class="pp-why__veil" aria-hidden="true"></div>
+
+    <div class="pp-wrap pp-why__head reveal">
+        <p class="pp-eyebrow pp-eyebrow--light">Why Pearl Pulse</p>
+        <h2 class="pp-title pp-title--light">What sets a private journey apart</h2>
+        <a href="{{ route('about') }}" class="pp-btn pp-btn--light pp-why__cta">
+            Read our story
+            <span aria-hidden="true">&nearr;</span>
+        </a>
     </div>
-    @php
-        $tileImages = collect([$whyImage])->merge($whyTileImages ?? [])->filter()->values();
-    @endphp
+
     <div class="pp-why__wrap" data-card-scroller-wrap>
         <div class="pp-scroller" data-card-scroller data-manual aria-label="Why Pearl Pulse">
             <div class="pp-scroller__track" data-card-scroller-track>
-                @foreach(array_slice($pillars, 0, 5) as $index => $pillar)
-                    @php $tileImage = $tileImages[$index % max($tileImages->count(), 1)] ?? null; @endphp
-                    <article class="pp-tile pp-tile--tone-{{ ($index % 4) + 1 }}" data-card-scroller-item>
-                        <div class="pp-tile__media">
-                            @if($tileImage)
-                                <img src="{{ $tileImage }}" alt="{{ $pillar['title'] }} — Pearl Pulse Safaris" loading="lazy" decoding="async">
-                            @endif
-                        </div>
-                        <div class="pp-tile__body">
-                            <h3>{{ $pillar['title'] }}</h3>
-                            @if(!empty($pillar['text']))
-                                <p>{{ $pillar['text'] }}</p>
-                            @endif
-                        </div>
+                @foreach(array_slice($pillars, 0, 5) as $pillar)
+                    <article class="pp-tile" data-card-scroller-item>
+                        <h3>{{ $pillar['title'] }}</h3>
+                        @if(!empty($pillar['text']))
+                            <p>{{ $pillar['text'] }}</p>
+                        @endif
                     </article>
                 @endforeach
             </div>
         </div>
-        <div class="pp-wrap">
-            <div class="pp-arrows">
-                <button type="button" class="pp-arrow" data-card-scroller-prev aria-label="Previous reasons">&larr;</button>
-                <button type="button" class="pp-arrow" data-card-scroller-next aria-label="Next reasons">&rarr;</button>
-            </div>
-        </div>
+        <button type="button" class="pp-arrow pp-arrow--prev" data-card-scroller-prev aria-label="Previous reasons">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+        </button>
+        <button type="button" class="pp-arrow pp-arrow--next" data-card-scroller-next aria-label="Next reasons">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
+        </button>
     </div>
 </section>
 
@@ -532,8 +547,6 @@
         <div class="pp-voices__actions reveal">
             <a href="{{ route('reviews.index') }}" class="pp-link pp-link--small">Read all guest reviews</a>
         </div>
-
-        <x-review-platform-links :links="$reviewLinks ?? []" class="mt-8" />
     </div>
 </section>
 @endif

@@ -333,7 +333,7 @@ class Edit extends Component
             'contact_whatsapp' => ['nullable', 'string', 'max:60'],
             'hero_video_url' => ['nullable', 'url', 'max:500'],
             'hero_video_source' => ['required', 'in:upload,url'],
-            'hero_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:102400'],
+            'hero_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:204800'],
             'removeHeroVideoFile' => ['boolean'],
             'hero_slides' => ['array'],
             'hero_slides.*.label' => ['nullable', 'string', 'max:120'],
@@ -343,7 +343,7 @@ class Edit extends Component
             'hero_slides.*.video_path' => ['nullable', 'string', 'max:500'],
             'hero_slides.*.video_source' => ['required', 'in:upload,url'],
             'hero_slide_videos' => ['array'],
-            'hero_slide_videos.*' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:102400'],
+            'hero_slide_videos.*' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:204800'],
             'hero_slide_remove_videos' => ['array'],
             'hero_slide_remove_videos.*' => ['boolean'],
             'home_intro_eyebrow' => ['nullable', 'string', 'max:120'],
@@ -417,8 +417,8 @@ class Edit extends Component
             'review_google_api_key' => ['nullable', 'string', 'max:500'],
             'review_tripadvisor_location_id' => ['nullable', 'string', 'max:255'],
             'review_tripadvisor_api_key' => ['nullable', 'string', 'max:500'],
-            'hero_image' => ['nullable', 'image', 'max:8192'],
-            'home_intro_image' => ['nullable', 'image', 'max:8192'],
+            'hero_image' => ['nullable', 'image', 'max:20480'],
+            'home_intro_image' => ['nullable', 'image', 'max:20480'],
         ];
     }
 

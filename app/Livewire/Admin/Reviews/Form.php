@@ -46,7 +46,7 @@ class Form extends Component
         $this->validate([
             'guest_name' => ['required'],
             'quote' => ['required'],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
         ]);
 
         $data = [

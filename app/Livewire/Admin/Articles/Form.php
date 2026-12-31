@@ -61,7 +61,7 @@ class Form extends Component
             'title' => ['required'],
             'slug' => ['required', Rule::unique('articles', 'slug')->ignore($this->article?->id)],
             'type' => ['required', Rule::in(Article::TYPES)],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
         ]);
 
         $data = [

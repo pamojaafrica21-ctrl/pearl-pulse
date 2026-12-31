@@ -18,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         config([
-            'livewire.temporary_file_upload.rules' => ['required', 'file', 'max:102400'],
+            'livewire.temporary_file_upload.rules' => ['required', 'file', 'max:204800'],
         ]);
 
         View::composer('layouts.public', function ($view) {

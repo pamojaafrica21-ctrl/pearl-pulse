@@ -66,7 +66,7 @@ class Form extends Component
             'name' => ['required', 'max:160'],
             'slug' => ['required', 'max:180', Rule::unique('countries', 'slug')->ignore($this->country?->id)],
             'status' => ['required', Rule::in(['draft', 'published'])],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
         ]);
 
         $data = [

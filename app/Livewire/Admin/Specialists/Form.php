@@ -59,7 +59,7 @@ class Form extends Component
         $this->validate([
             'name' => ['required', 'max:160'],
             'slug' => ['required', Rule::unique('specialists', 'slug')->ignore($this->specialist?->id)],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
         ]);
 
         $data = [

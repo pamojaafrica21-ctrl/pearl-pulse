@@ -83,6 +83,7 @@
     foreach ($videos as $vi => $videoItem) {
         array_splice($galleryItems, min(3 + $vi * 3, count($galleryItems)), 0, [$videoItem]);
     }
+    $galleryItems = array_slice($galleryItems, 0, 3);
     $galleryCount = count($galleryItems);
     $hasGallery = $galleryCount > 0;
 
@@ -315,27 +316,23 @@
 
 {{-- Day by day --}}
 @if($dayCount)
-<section id="days" class="pp-section pp-anchor" x-data="{ open: [0], current: 0, toggle(i) { this.open.includes(i) ? this.open = this.open.filter(n => n !== i) : this.open.push(i); this.current = i }, expandAll() { this.open = this.open.length === {{ $dayCount }} ? [] : [{{ implode(',', range(0, $dayCount - 1)) }}] }, jump(i) { if (!this.open.includes(i)) this.open.push(i); this.current = i; $nextTick(() => document.getElementById('day-' + i)?.scrollIntoView({ behavior: 'smooth', block: 'start' })) } }">
-    <div class="pp-wrap pp-days__grid">
-        <div class="pp-days__nav reveal">
-            <p class="pp-eyebrow">Day by day</p>
-            <h2 class="pp-title pp-title--small">{{ $word($dayCount) }} {{ $paceLabel }} days</h2>
-            <ol>
+<section id="days" class="pp-section pp-anchor">
+    <div class="pp-wrap">
+        <div class="pp-days__header reveal">
+            <div>
+                <p class="pp-eyebrow">Day by day</p>
+                <h2 class="pp-title pp-title--small">{{ $word($dayCount) }} {{ $paceLabel }} days</h2>
+            </div>
+            <nav class="pp-days__jump" aria-label="Jump to day">
                 @foreach($itinerary as $i => $day)
-                    <li>
-                        <a href="#day-{{ $i }}" :class="{ 'is-active': current === {{ $i }} }" @click.prevent="jump({{ $i }})">
-                            {{ str_pad((string) ($day['day'] ?? $loop->iteration), 2, '0', STR_PAD_LEFT) }} {{ $day['title'] ?? '' }}
-                        </a>
-                    </li>
+                    <a href="#day-{{ $i }}">
+                        {{ str_pad((string) ($day['day'] ?? $loop->iteration), 2, '0', STR_PAD_LEFT) }}
+                    </a>
                 @endforeach
-            </ol>
+            </nav>
         </div>
 
         <div class="pp-days__list">
-            <div class="pp-days__top">
-                <span class="pp-eyebrow" style="margin:0">The itinerary</span>
-                <button type="button" @click="expandAll()" x-text="open.length === {{ $dayCount }} ? 'Collapse all' : 'Expand all'">Expand all</button>
-            </div>
             @foreach($itinerary as $i => $day)
                 @php
                     $stay = ! empty($day['stay_id']) ? ($itineraryStays[(int) $day['stay_id']] ?? null) : null;
@@ -344,54 +341,261 @@
                     $mealLabels = count($meals) === 3
                         ? ['All meals']
                         : array_map(fn ($code) => ['B' => 'Breakfast', 'L' => 'Lunch', 'D' => 'Dinner'][$code] ?? $code, $meals);
-                    $dayImageUrls = $journey->dayImageUrls($day);
-                    if ($dayImageUrls === [] && $stay?->coverUrl()) {
-                        $dayImageUrls = [$stay->coverUrl()];
-                    }
-                    $heroImage = $dayImageUrls[0] ?? null;
-                    $sideImages = array_slice($dayImageUrls, 1, 3);
+
+                    $dayNumber = str_pad((string) ($day['day'] ?? $loop->iteration), 2, '0', STR_PAD_LEFT);
                     $dayVideo = $journey->dayVideoUrl($day);
                     $dayYoutube = \App\Support\VideoUrl::youtubePlayerEmbedUrl($dayVideo);
-                    $dayNumber = str_pad((string) ($day['day'] ?? $loop->iteration), 2, '0', STR_PAD_LEFT);
-                    $metaBits = array_filter([
-                        $stayLabel ? 'Overnight · '.$stayLabel : null,
-                        $mealLabels !== [] ? implode(' · ', $mealLabels) : null,
-                    ]);
+
+                    // Build lodge tiers: Comfortable / Signature / Ultra
+                    $tierDefs = [
+                        'comfortable' => 'Comfortable',
+                        'signature' => 'Signature',
+                        'ultra' => 'Ultra',
+                    ];
+                    $dayTiers = [];
+                    $tierData = is_array($day['lodges'] ?? null) ? $day['lodges'] : [];
+                    foreach ($tierDefs as $tierKey => $tierLabel) {
+                        $entry = $tierData[$tierKey] ?? ($day[$tierKey.'_stay'] ?? null);
+                        if (is_numeric($entry) && isset($itineraryStays[(int) $entry])) {
+                            $tStay = $itineraryStays[(int) $entry];
+                            $dayTiers[] = [
+                                'tier' => $tierLabel,
+                                'name' => $tStay->name,
+                                'href' => route('stays.show', $tStay),
+                                'image' => $tStay->coverThumbUrl() ?: $tStay->coverUrl(),
+                            ];
+                        } elseif (is_array($entry) && ! empty($entry['name'])) {
+                            $dayTiers[] = [
+                                'tier' => $tierLabel,
+                                'name' => trim((string) $entry['name']),
+                                'href' => ! empty($entry['url']) ? $entry['url'] : null,
+                                'image' => ! empty($entry['image']) ? $entry['image'] : null,
+                            ];
+                        } elseif (is_string($entry) && trim($entry) !== '') {
+                            $dayTiers[] = [
+                                'tier' => $tierLabel,
+                                'name' => trim($entry),
+                                'href' => null,
+                                'image' => null,
+                            ];
+                        }
+                    }
+
+                    // Fallback to single linked stay when no 3-tier lodges are set yet
+                    if ($dayTiers === [] && $stayLabel) {
+                        $dayTiers[] = [
+                            'tier' => 'Overnight',
+                            'name' => $stayLabel,
+                            'href' => $stay ? route('stays.show', $stay) : null,
+                            'image' => $stay?->coverThumbUrl() ?: $stay?->coverUrl(),
+                        ];
+                    }
+
+                    // Build horizontally scrollable slides: day video/images + tier lodge photos
+                    $slides = [];
+                    $dayImageUrls = $journey->dayImageUrls($day);
+                    if ($dayYoutube) {
+                        $slides[] = [
+                            'type' => 'youtube',
+                            'url' => $dayYoutube,
+                            'poster' => $dayImageUrls[0] ?? $cover,
+                            'caption' => null,
+                        ];
+                    } elseif ($dayVideo) {
+                        $slides[] = [
+                            'type' => 'video',
+                            'url' => $dayVideo,
+                            'poster' => $dayImageUrls[0] ?? $cover,
+                            'caption' => null,
+                        ];
+                    }
+                    foreach ($dayImageUrls as $imgUrl) {
+                        $slides[] = [
+                            'type' => 'image',
+                            'url' => $imgUrl,
+                            'poster' => $imgUrl,
+                            'caption' => null,
+                        ];
+                    }
+                    foreach ($dayTiers as $tierItem) {
+                        if (! empty($tierItem['image'])) {
+                            $slides[] = [
+                                'type' => 'image',
+                                'url' => $tierItem['image'],
+                                'poster' => $tierItem['image'],
+                                'caption' => $tierItem['tier'].' · '.$tierItem['name'],
+                            ];
+                        }
+                    }
+                    // Deduplicate identical image slides (preferring the labeled tier slide)
+                    $seenSlideUrls = [];
+                    $uniqueSlides = [];
+                    foreach ($slides as $slide) {
+                        $key = $slide['type'].':'.$slide['url'];
+                        if (isset($seenSlideUrls[$key])) {
+                            if (! empty($slide['caption']) && empty($uniqueSlides[$seenSlideUrls[$key]]['caption'])) {
+                                $uniqueSlides[$seenSlideUrls[$key]]['caption'] = $slide['caption'];
+                            }
+                            continue;
+                        }
+                        $seenSlideUrls[$key] = count($uniqueSlides);
+                        $uniqueSlides[] = $slide;
+                    }
+                    $slides = array_values($uniqueSlides);
+                    $slideCount = count($slides);
+
+                    // Build expandable activities list (+ toggle)
+                    $rawActivities = is_array($day['activities'] ?? null) ? $day['activities'] : [];
+                    $dayActivities = collect($rawActivities)->map(function ($act) {
+                        if (is_string($act) && trim($act) !== '') {
+                            return ['title' => trim($act), 'description' => null];
+                        }
+                        if (is_array($act) && (! empty($act['title']) || ! empty($act['name']))) {
+                            return [
+                                'title' => trim((string) ($act['title'] ?? $act['name'])),
+                                'description' => ! empty($act['description']) ? trim((string) $act['description']) : null,
+                            ];
+                        }
+
+                        return null;
+                    })->filter()->values()->all();
                 @endphp
-                <article class="pp-day" id="day-{{ $i }}">
-                    <button type="button" class="pp-day__head" @click="toggle({{ $i }})" :aria-expanded="open.includes({{ $i }}).toString()">
-                        <span class="pp-day__num">{{ $dayNumber }}</span>
-                        <span class="pp-day__title">{{ $day['title'] ?? '' }}</span>
-                        <span class="pp-day__toggle" x-text="open.includes({{ $i }}) ? 'Close −' : 'Open +'">Open +</span>
-                    </button>
-                    <div class="pp-day__body" x-show="open.includes({{ $i }})" x-collapse @if($i !== 0) x-cloak @endif>
-                        @if($metaBits !== [])
-                            <p class="pp-day__meta">{{ implode(' · ', $metaBits) }}</p>
-                        @endif
+
+                <article
+                    class="pp-day-card {{ $slideCount === 0 ? 'pp-day-card--no-media' : '' }}"
+                    id="day-{{ $i }}"
+                >
+                    <div class="pp-day-card__copy">
+                        <div class="pp-day-card__meta-row">
+                            <span class="pp-day-card__num">Day {{ $dayNumber }}</span>
+                            @if($mealLabels !== [])
+                                <span class="pp-day-card__meals">{{ implode(' · ', $mealLabels) }}</span>
+                            @endif
+                        </div>
+
+                        <h3 class="pp-day-card__title">{{ $day['title'] ?? '' }}</h3>
+
                         @if(! empty($day['description']))
-                            <p class="pp-day__text">{{ $day['description'] }}</p>
+                            <p class="pp-day-card__text">{{ $day['description'] }}</p>
                         @endif
-                        @if($dayYoutube || $dayVideo || $heroImage)
-                            <div class="pp-day__stage">
-                                @if($dayYoutube)
-                                    <iframe src="{{ $dayYoutube }}" title="{{ $day['title'] ?? $journey->name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
-                                @elseif($dayVideo)
-                                    <video controls playsinline preload="metadata" @if($heroImage) poster="{{ $heroImage }}" @endif>
-                                        <source src="{{ $dayVideo }}" type="video/mp4">
-                                    </video>
-                                @else
-                                    <img src="{{ $heroImage }}" alt="{{ $day['title'] ?? $journey->name }}" loading="lazy" decoding="async">
-                                @endif
+
+                        @if($dayActivities !== [])
+                            <div class="pp-day-card__activities" x-data="{ openAct: null }">
+                                <p class="pp-day-card__sublabel">Activities included</p>
+                                @foreach($dayActivities as $ai => $activity)
+                                    <div class="pp-day-act">
+                                        <button
+                                            type="button"
+                                            class="pp-day-act__trigger"
+                                            @click="openAct = openAct === {{ $ai }} ? null : {{ $ai }}"
+                                            :aria-expanded="(openAct === {{ $ai }}).toString()"
+                                        >
+                                            <span>{{ $activity['title'] }}</span>
+                                            <span class="pp-day-act__icon" aria-hidden="true" x-text="openAct === {{ $ai }} ? '−' : '+'">+</span>
+                                        </button>
+                                        @if(! empty($activity['description']))
+                                            <div class="pp-day-act__panel" x-show="openAct === {{ $ai }}" x-collapse x-cloak>
+                                                <p>{{ $activity['description'] }}</p>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
                             </div>
-                            @if($sideImages !== [])
-                                <div class="pp-day__thumbs">
-                                    @foreach($sideImages as $imageUrl)
-                                        <div class="pp-day__thumb"><img src="{{ $imageUrl }}" alt="{{ $journey->name }} — day photo" loading="lazy" decoding="async"></div>
+                        @endif
+
+                        @if($dayTiers !== [])
+                            <dl class="pp-day-card__tiers">
+                                @foreach($dayTiers as $tierItem)
+                                    <div class="pp-day-card__tier">
+                                        <dt>{{ $tierItem['tier'] }}</dt>
+                                        <dd>
+                                            @if(! empty($tierItem['href']))
+                                                <a href="{{ $tierItem['href'] }}">{{ $tierItem['name'] }}</a>
+                                            @else
+                                                {{ $tierItem['name'] }}
+                                            @endif
+                                        </dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @endif
+                    </div>
+
+                    @if($slideCount > 0)
+                        <div
+                            class="pp-day-card__media"
+                            x-data="{
+                                idx: 0,
+                                total: {{ $slideCount }},
+                                go(n) {
+                                    const next = (n + this.total) % this.total;
+                                    this.idx = next;
+                                    const track = this.$refs.track;
+                                    if (track) track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+                                },
+                                sync() {
+                                    const track = this.$refs.track;
+                                    if (!track || !track.clientWidth) return;
+                                    this.idx = Math.round(track.scrollLeft / track.clientWidth);
+                                }
+                            }"
+                        >
+                            <div class="pp-day-carousel" x-ref="track" @scroll.passive="sync()">
+                                @foreach($slides as $slide)
+                                    <div class="pp-day-carousel__slide">
+                                        @if($slide['type'] === 'youtube')
+                                            <iframe
+                                                src="{{ $slide['url'] }}"
+                                                title="{{ $day['title'] ?? $journey->name }}"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                referrerpolicy="strict-origin-when-cross-origin"
+                                                allowfullscreen
+                                                loading="lazy"
+                                            ></iframe>
+                                        @elseif($slide['type'] === 'video')
+                                            <video controls playsinline preload="metadata" @if(! empty($slide['poster'])) poster="{{ $slide['poster'] }}" @endif>
+                                                <source src="{{ $slide['url'] }}" type="video/mp4">
+                                            </video>
+                                        @else
+                                            <img
+                                                src="{{ $slide['url'] }}"
+                                                alt="{{ $slide['caption'] ?: ($day['title'] ?? $journey->name) }}"
+                                                loading="lazy"
+                                                decoding="async"
+                                            >
+                                        @endif
+                                        @if(! empty($slide['caption']))
+                                            <span class="pp-day-carousel__caption">{{ $slide['caption'] }}</span>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            @if($slideCount > 1)
+                                <button type="button" class="pp-arrow pp-arrow--sm pp-arrow--prev" @click="go(idx - 1)" aria-label="Previous photo">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m15 18-6-6 6-6"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="pp-arrow pp-arrow--sm pp-arrow--next" @click="go(idx + 1)" aria-label="Next photo">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 18 6-6-6-6"/>
+                                    </svg>
+                                </button>
+                                <div class="pp-day-carousel__dots" role="tablist" aria-label="Day {{ $dayNumber }} photos">
+                                    @foreach($slides as $si => $s)
+                                        <button
+                                            type="button"
+                                            class="pp-day-carousel__dot"
+                                            :class="{ 'is-active': idx === {{ $si }} }"
+                                            @click="go({{ $si }})"
+                                            aria-label="Photo {{ $si + 1 }}"
+                                        ></button>
                                     @endforeach
                                 </div>
                             @endif
-                        @endif
-                    </div>
+                        </div>
+                    @endif
                 </article>
             @endforeach
         </div>
@@ -428,9 +632,9 @@
             </div>
         </div>
 
-        <div class="pp-gallery__grid">
+        <div class="pp-gallery__grid pp-gallery__grid--three">
             @foreach($galleryItems as $gi => $item)
-                <figure class="pp-gallery__item {{ $gi === 0 ? 'pp-gallery__item--big' : '' }}" x-show="visible({{ $gi }})" @if($gi >= 7) x-cloak @endif>
+                <figure class="pp-gallery__item" x-show="visible({{ $gi }})">
                     <button type="button" class="pp-gallery__btn" @click="li = {{ $gi }}" aria-label="Open {{ $item['type'] }}">
                         <img src="{{ $item['poster'] ?: $item['url'] }}" alt="{{ $item['label'] ?? $journey->name }}" loading="lazy" decoding="async">
                         @if($item['type'] === 'video')
@@ -440,12 +644,6 @@
                 </figure>
             @endforeach
         </div>
-
-        @if($galleryCount > 7)
-            <div class="pp-gallery__more">
-                <button type="button" class="pp-btn pp-btn--dark" @click="all = !all" x-text="all ? 'Show fewer' : 'View all {{ $galleryCount }}'">View all {{ $galleryCount }}</button>
-            </div>
-        @endif
     </div>
 
     <div class="pp-lightbox" x-show="lightbox" x-cloak @click.self="li = null">

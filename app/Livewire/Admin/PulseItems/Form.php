@@ -51,7 +51,7 @@ class Form extends Component
     {
         $this->validate([
             'type' => ['required', Rule::in(PulseItem::TYPES)],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
             ...$this->videoValidationRules(),
         ]);
 

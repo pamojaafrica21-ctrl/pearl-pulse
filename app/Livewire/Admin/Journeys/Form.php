@@ -240,7 +240,7 @@ class Form extends Component
             'slug' => ['required', Rule::unique('journeys', 'slug')->ignore($this->journey?->id)],
             'price_mode' => ['required', Rule::in(['from', 'tailored', 'proposal'])],
             'status' => ['required', Rule::in(['draft', 'published'])],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
             'pace' => ['nullable', 'string', 'max:60'],
             'vehicle' => ['nullable', 'string', 'max:120'],
             'tiers' => ['array'],
@@ -260,7 +260,7 @@ class Form extends Component
             'itineraryDays.*.meals' => ['nullable', 'array'],
             'itineraryDays.*.video_url' => ['nullable', 'string', 'max:500'],
             'dayImageUploads.*' => ['nullable', 'array', 'max:8'],
-            'dayImageUploads.*.*' => ['nullable', 'image', 'max:5120'],
+            'dayImageUploads.*.*' => ['nullable', 'image', 'max:20480'],
             ...$this->videoValidationRules(),
         ]);
 

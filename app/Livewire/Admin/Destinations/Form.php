@@ -174,8 +174,8 @@ class Form extends Component
             'is_featured' => ['boolean'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'sort_order' => ['integer', 'min:0'],
-            'cover' => ['nullable', 'image', 'max:5120'],
-            'gallery.*' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
+            'gallery.*' => ['nullable', 'image', 'max:20480'],
             ...$this->videoValidationRules(),
         ];
     }

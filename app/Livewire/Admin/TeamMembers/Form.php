@@ -54,7 +54,7 @@ class Form extends Component
         $this->validate([
             'name' => ['required', 'max:160'],
             'slug' => ['required', Rule::unique('team_members', 'slug')->ignore($this->member?->id)],
-            'cover' => ['nullable', 'image', 'max:5120'],
+            'cover' => ['nullable', 'image', 'max:20480'],
         ]);
 
         $data = [

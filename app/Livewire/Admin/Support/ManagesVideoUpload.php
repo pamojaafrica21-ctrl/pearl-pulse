@@ -16,7 +16,7 @@ trait ManagesVideoUpload
     protected function videoValidationRules(): array
     {
         return [
-            'video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:102400'],
+            'video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:204800'],
             'video_url' => ['nullable', 'url', 'max:500'],
             'removeVideoFile' => ['boolean'],
         ];
